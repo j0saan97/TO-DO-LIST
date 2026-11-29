@@ -9,6 +9,7 @@ Se rediseña la aplicación actual (no se empieza de cero), tomando como referen
 | [01-pantalla-tus-tableros.png](01-pantalla-tus-tableros.png) | Pantalla con los tableros del usuario en cuadrícula, con portada y opción de crear uno nuevo | Pendiente |
 | [02-tablero-con-listas.png](02-tablero-con-listas.png) | Tablero con listas en columnas, contador y botón para añadir tarjeta | Pendiente |
 | [03-planificador-calendario.png](03-planificador-calendario.png) | Planificador junto al tablero y barra para cambiar de vista o de tablero | Pendiente |
+| [04-menu-de-vistas-y-cambio-de-tablero.png](04-menu-de-vistas-y-cambio-de-tablero.png) | Menú de vistas y botón "Cambiar de tablero" | Pendiente |
 
 ## Requisitos acordados
 
@@ -18,6 +19,11 @@ Los bloques actuales pasan a ser las listas de un tablero.
 
 - Cada usuario puede tener varios tableros, y cada tablero varias listas.
 - La aplicación debe verse bien en móvil y en PC.
+- Desde cualquier tablero se puede acceder a los demás, propios o compartidos, sin volver a la pantalla de inicio. Un botón "Cambiar de tablero" siempre visible muestra la lista y marca el tablero actual.
+
+### Vistas
+
+- Dos vistas: Tablero y Calendario. Las demás de la captura 04 (Tabla, Cronograma, Panel y Mapa) quedan fuera.
 
 ### Tareas
 
@@ -45,11 +51,11 @@ Salen de las capturas, pero todavía no se ha acordado incluirlas:
 
 - Crear, abrir, renombrar y eliminar tableros desde la pantalla de inicio.
 - Portada (color o imagen) y fondo de cada tablero; marcar tableros como favoritos.
-- Menú lateral, barra inferior de vistas y botón "Cambiar de tablero".
+- Menú lateral y barra inferior de vistas.
 - Desplazamiento horizontal entre listas y vertical dentro de cada una; contador de tarjetas y menú de opciones por lista.
 - Filtrar tarjetas.
 - Arrastrar tarjetas entre listas.
 - Navegar por el calendario (anterior, siguiente y "Hoy").
 - Bandeja de entrada para tareas sin lista.
-- Espacios de trabajo, plantillas y otros tipos de vista.
+- Espacios de trabajo y plantillas.
 - Conectar calendarios externos (propuesta: dejarlo fuera).
