@@ -20,8 +20,8 @@ Orden de trabajo del proyecto desde la primera versión hasta posibles mejoras. 
 |---:|---|---|---|
 | 1 | Base de datos | Tableros, miembros, estados, fechas, archivado, permisos y registro de borrados. | Hecha |
 | 2 | Tableros y listas | Barra de tableros y listas dentro de cada uno. | Hecha |
-| 3 | Tareas | Estados, fechas y archivado. | Publicada; pendiente de validar |
-| 4 | Calendario | Tareas de todos los tableros por día. | Hecha; pendiente de validar y publicar |
+| 3 | Tareas | Estados, fechas y archivado. | Hecha |
+| 4 | Calendario | Tareas de todos los tableros por día. | Hecha |
 | 5 | Compartir | Invitar por email y gestionar miembros. | Pendiente |
 | 6 | Recuperar borrados | Pantalla para ver y restaurar tareas eliminadas. | Pendiente |
 
