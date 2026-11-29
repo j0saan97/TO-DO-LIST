@@ -168,10 +168,26 @@
   color: #dc2626;
 }
 
+.date-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.date-error {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 14px;
+  color: #dc2626;
+}
+
 .board-filter {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  margin-right: 16px;
   margin-bottom: 16px;
   font-size: 14px;
   cursor: pointer;
@@ -349,6 +365,29 @@
   background: var(--bg);
   border-radius: 8px;
   padding: 8px 10px;
+  border: 2px solid transparent;
+
+  /* Estado: verde terminada, amarillo en proceso, rojo vencida */
+  &.completed {
+    border-color: #16a34a;
+  }
+
+  &.in-progress {
+    border-color: #eab308;
+  }
+
+  &.overdue {
+    border-color: #dc2626;
+
+    .task-due {
+      color: #dc2626;
+      font-weight: 700;
+    }
+  }
+
+  &.archived {
+    border-style: dashed;
+  }
 
   &.top-priority .task-text {
     font-weight: 700;
@@ -386,11 +425,22 @@
   opacity: 0.7;
 }
 
+.task-dates {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 13px;
+}
+
 .task-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 
-  button {
+  button,
+  .task-status {
     font: inherit;
     font-size: 13px;
     padding: 4px 8px;

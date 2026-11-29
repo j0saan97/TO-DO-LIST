@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react'
+import DateFields from './DateFields'
+import { isInvalidRange } from '../lib/dates'
 import type { Block, TaskChanges } from '../types'
 
 interface TaskFormProps {
@@ -14,15 +16,19 @@ function TaskForm({ blocks, onAdd }: TaskFormProps) {
     ? selectedBlock
     : blocks[0].id
   const [importance, setImportance] = useState(1)
+  const [startDate, setStartDate] = useState<string | null>(null)
+  const [dueDate, setDueDate] = useState<string | null>(null)
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
     const trimmed = text.trim()
-    if (!trimmed) return
+    if (!trimmed || isInvalidRange(startDate, dueDate)) return
 
-    onAdd({ text: trimmed, blockId, importance })
+    onAdd({ text: trimmed, blockId, importance, startDate, dueDate })
     setText('')
     setImportance(1)
+    setStartDate(null)
+    setDueDate(null)
   }
 
   return (
@@ -49,6 +55,12 @@ function TaskForm({ blocks, onAdd }: TaskFormProps) {
         step={1}
         value={importance}
         onChange={(e) => setImportance(Math.max(1, Number(e.target.value) || 1))}
+      />
+      <DateFields
+        startDate={startDate}
+        dueDate={dueDate}
+        onChangeStart={setStartDate}
+        onChangeDue={setDueDate}
       />
       <button type="submit">Añadir</button>
     </form>

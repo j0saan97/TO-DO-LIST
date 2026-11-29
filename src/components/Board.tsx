@@ -10,6 +10,7 @@ import {
   type Block,
   type Task,
   type TaskChanges,
+  type TaskStatus,
 } from '../types'
 
 const COLOR_SAVE_DELAY = 400
@@ -32,6 +33,7 @@ function Board() {
   const [hideCompleted, setHideCompleted] = useState(
     () => localStorage.getItem(HIDE_COMPLETED_KEY) === 'true',
   )
+  const [showArchived, setShowArchived] = useState(false)
   const colorTimer = useRef<number | undefined>(undefined)
 
   useEffect(() => {
@@ -191,24 +193,29 @@ function Board() {
   const replaceTask = (updated: Task) =>
     setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)))
 
-  const handleToggleComplete = (id: number) => {
+  const handleSetStatus = (id: number, status: TaskStatus) => {
     const task = tasks.find((t) => t.id === id)
     if (!task) return
 
     // Se marca al momento y se deshace si no se pudo guardar
-    const completed = !task.completed
-    replaceTask({ ...task, completed })
+    replaceTask({ ...task, status })
     return run(async () => {
       try {
-        await api.updateTask(id, { completed })
+        await api.updateTask(id, { status })
       } catch (e) {
         setTasks((prev) =>
-          prev.map((t) => (t.id === id ? { ...t, completed: !completed } : t)),
+          prev.map((t) => (t.id === id ? { ...t, status: task.status } : t)),
         )
         throw e
       }
     })
   }
+
+  const handleArchive = (id: number, archived: boolean) =>
+    run(async () => {
+      const archivedAt = archived ? new Date().toISOString() : null
+      replaceTask(await api.updateTask(id, { archivedAt }))
+    })
 
   const handleDelete = (id: number) => {
     const text = tasks.find((t) => t.id === id)?.text
@@ -227,8 +234,13 @@ function Board() {
 
   if (isLoading) return <p>Cargando...</p>
 
-  const completedCount = tasks.filter((t) => t.completed).length
-  const visibleTasks = hideCompleted ? tasks.filter((t) => !t.completed) : tasks
+  const activeTasks = tasks.filter((t) => t.archivedAt === null)
+  const archivedCount = tasks.length - activeTasks.length
+  const completedCount = activeTasks.filter((t) => t.status === 'terminada').length
+  // "Ver archivadas" muestra solo las archivadas, para recuperarlas
+  const visibleTasks = showArchived
+    ? tasks.filter((t) => t.archivedAt !== null)
+    : activeTasks.filter((t) => !hideCompleted || t.status !== 'terminada')
 
   return (
     <>
@@ -262,6 +274,14 @@ function Board() {
         />
         Ocultar completadas ({completedCount})
       </label>
+      <label className="board-filter">
+        <input
+          type="checkbox"
+          checked={showArchived}
+          onChange={() => setShowArchived((prev) => !prev)}
+        />
+        Ver archivadas ({archivedCount})
+      </label>
       <div className="board">
         {blocks.map((b) => (
           <TaskBlock
@@ -276,7 +296,8 @@ function Board() {
             onRenameBlock={handleRenameBlock}
             canDelete={blocks.length > 1}
             onDeleteBlock={handleDeleteBlock}
-            onToggleComplete={handleToggleComplete}
+            onSetStatus={handleSetStatus}
+            onArchive={handleArchive}
             onDelete={handleDelete}
             onEdit={handleEdit}
           />

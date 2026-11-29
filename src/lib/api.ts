@@ -1,4 +1,4 @@
-import type { BoardInfo, Block, Task, TaskChanges } from '../types'
+import type { BoardInfo, Block, Task, TaskChanges, TaskStatus } from '../types'
 import { supabase } from './supabase'
 
 interface BlockRow {
@@ -14,12 +14,16 @@ interface TaskRow {
   text: string
   block_id: string
   importance: number
-  completed: boolean
+  status: TaskStatus
+  start_date: string | null
+  due_date: string | null
+  archived_at: string | null
 }
 
 const BOARD_COLUMNS = 'id, name'
 const BLOCK_COLUMNS = 'id, board_id, name, class_name, color'
-const TASK_COLUMNS = 'id, text, block_id, importance, completed'
+const TASK_COLUMNS =
+  'id, text, block_id, importance, status, start_date, due_date, archived_at'
 
 const toBlock = (row: BlockRow): Block => ({
   id: row.id,
@@ -34,14 +38,21 @@ const toTask = (row: TaskRow): Task => ({
   text: row.text,
   blockId: row.block_id,
   importance: row.importance,
-  completed: row.completed,
+  status: row.status,
+  startDate: row.start_date,
+  dueDate: row.due_date,
+  archivedAt: row.archived_at,
 })
 
+// Los campos sin definir no se envían; null borra el valor
 const toTaskRow = (changes: Partial<Omit<Task, 'id'>>) => ({
   text: changes.text,
   block_id: changes.blockId,
   importance: changes.importance,
-  completed: changes.completed,
+  status: changes.status,
+  start_date: changes.startDate,
+  due_date: changes.dueDate,
+  archived_at: changes.archivedAt,
 })
 
 export async function fetchBoards(): Promise<BoardInfo[]> {

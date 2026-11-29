@@ -5,7 +5,7 @@ import {
   type CSSProperties,
   type MouseEvent,
 } from 'react'
-import type { Block, Task, TaskChanges } from '../types'
+import type { Block, Task, TaskChanges, TaskStatus } from '../types'
 import TaskItem from './TaskItem'
 
 
@@ -20,7 +20,8 @@ interface TaskBlockProps {
   onRenameBlock: (id: string) => void
   canDelete: boolean
   onDeleteBlock: (id: string) => void
-  onToggleComplete: (id: number) => void
+  onSetStatus: (id: number, status: TaskStatus) => void
+  onArchive: (id: number, archived: boolean) => void
   onDelete: (id: number) => void
   onEdit: (id: number, changes: TaskChanges) => void
 }
@@ -52,7 +53,8 @@ function TaskBlock({
   onRenameBlock,
   canDelete,
   onDeleteBlock,
-  onToggleComplete,
+  onSetStatus,
+  onArchive,
   onDelete,
   onEdit,
 }: TaskBlockProps) {
@@ -144,7 +146,8 @@ function TaskBlock({
               task={task}
               blocks={blocks}
               isTopPriority={index === 0}
-              onToggleComplete={onToggleComplete}
+              onSetStatus={onSetStatus}
+              onArchive={onArchive}
               onDelete={onDelete}
               onEdit={onEdit}
             />
