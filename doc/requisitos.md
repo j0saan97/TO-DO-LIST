@@ -3,7 +3,7 @@
 Único documento de requisitos y trabajo pendiente. Está dividido en:
 
 1. [Implementados](#1-implementados): lo que la aplicación hace hoy.
-2. [Acordados y pendientes](#2-acordados-y-pendientes): rediseño inspirado en Trello.
+2. [Acordados y pendientes](#2-acordados-y-pendientes): compartir tableros y recuperar borrados.
 3. [No funcionales](#3-no-funcionales).
 4. [Otros pendientes](#4-otros-pendientes).
 5. [Propuestas sin decidir](#5-propuestas-sin-decidir).
@@ -18,29 +18,45 @@
 - **RF-04 — Recuperación de sesión:** al volver a abrir la aplicación, se recupera la sesión válida almacenada por Supabase.
 - **RF-05 — Mensajes de autenticación:** la interfaz informa de errores habituales y muestra avisos en español.
 
-### Bloques
+### Tableros y listas
 
-- **RF-06 — Bloques iniciales:** al registrarse una cuenta, se crean los bloques Casa, Trabajo y Estudios.
-- **RF-07 — Crear bloque:** el usuario puede crear un bloque con nombre no vacío y distinto de los demás.
-- **RF-08 — Renombrar bloque:** el usuario puede cambiar el nombre de un bloque sin duplicar el de otro.
-- **RF-09 — Personalizar color:** el usuario puede asignar un color a cada bloque.
-- **RF-10 — Eliminar bloque:** el usuario puede eliminar un bloque y sus tareas, con confirmación previa.
-- **RF-11 — Conservar un bloque:** no se permite eliminar el último bloque disponible.
+- **RF-06 — Tableros iniciales:** al registrarse una cuenta se crean los tableros Casa, Trabajo y Estudios, cada uno con la lista "Tareas pendientes".
+- **RF-25 — Varios tableros:** cada usuario puede crear, renombrar y eliminar tableros. Siempre queda al menos uno.
+- **RF-26 — Cambiar de tablero:** una barra siempre visible en la vista de tablero muestra todos y marca el actual.
+- **RF-07 — Crear lista:** con nombre no vacío y distinto de las demás del tablero.
+- **RF-08 — Renombrar lista:** sin duplicar el nombre de otra del tablero.
+- **RF-09 — Personalizar color:** se puede asignar un color a cada lista.
+- **RF-10 — Eliminar lista:** con sus tareas y confirmación previa.
+- **RF-11 — Conservar una lista:** no se permite eliminar la última lista de un tablero.
 
 ### Tareas
 
-- **RF-12 — Crear tarea:** con texto, bloque y nivel de importancia.
-- **RF-13 — Validar tarea:** el texto no puede estar vacío y la importancia debe ser un entero positivo.
-- **RF-14 — Editar tarea:** se puede cambiar el texto, el bloque y la importancia.
-- **RF-15 — Completar tarea:** se puede marcar como completada o volver a pendiente. Lo sustituirá RF-28.
+- **RF-12 — Crear tarea:** con texto, lista, importancia y fechas.
+- **RF-13 — Validar tarea:** texto no vacío e importancia entera y positiva.
+- **RF-14 — Editar tarea:** texto, lista, importancia y fechas.
+- **RF-28 — Estado:** pendiente, en proceso o terminada. La casilla marca la tarea como terminada.
+- **RF-29 — Fechas:** fecha de inicio y fecha máxima, opcionales; la máxima no puede ser anterior a la de inicio. La tarjeta muestra las que tenga.
+- **RF-43 — Colores:** borde verde si está terminada, amarillo si está en proceso y rojo si está vencida (fecha máxima pasada y sin terminar).
+- **RF-30 — Archivar:** las tareas se pueden archivar y recuperar.
 - **RF-16 — Eliminar tarea:** con confirmación previa.
-- **RF-17 — Ordenar tareas:** dentro de un bloque, por importancia de menor a mayor; en caso de empate, por fecha de creación.
-- **RF-18 — Identificar prioridad principal:** la primera tarea ordenada de cada bloque se destaca.
-- **RF-19 — Ocultar completadas:** se pueden mostrar u ocultar; la preferencia se guarda en el dispositivo.
+- **RF-17 — Ordenar tareas:** por importancia de menor a mayor; en caso de empate, por fecha de creación. Una tarea con importancia 4 nunca aparece antes que una con 1.
+- **RF-18 — Identificar prioridad principal:** la primera tarea de cada lista se destaca.
+- **RF-19 — Ocultar completadas:** la preferencia se guarda en el dispositivo.
 - **RF-20 — Persistir cambios:** las operaciones se guardan en Supabase.
-- **RF-21 — Informar de fallos:** si una operación falla, la interfaz muestra un mensaje.
+- **RF-21 — Informar de fallos:** si una operación falla, se muestra un mensaje.
 
-La confirmación previa de RF-10 (en bloques vacíos) y de RF-16 está en el código, pendiente de publicar.
+### Calendario
+
+- **RF-27 — Vistas:** Tablero y Calendario. Quedan fuera Tabla, Cronograma, Panel y Mapa.
+- **RF-44 — Recordatorio global:** muestra las tareas sin archivar de todos los tableros, con vista de mes, anterior, siguiente y "Hoy".
+- **RF-32 — Una fecha:** una tarea con solo fecha de inicio o solo fecha máxima aparece en ese día.
+- **RF-33 — Periodo:** con las dos fechas aparece todos los días del periodo, ambos incluidos.
+- **RF-34 — Orden en el día:** igual que en las listas (RF-17).
+
+### Confirmaciones y registro
+
+- **RF-40 — Confirmación:** antes de eliminar una tarea, una lista o un tablero. La del tablero indica cuántas listas y tareas contiene.
+- **RF-41 — Registro de borrados:** la base de datos guarda las tareas eliminadas, con tablero, lista, autor y fecha. Sin límite de tiempo. Todavía no hay pantalla para verlo.
 
 ### Privacidad, instalación y presentación
 
@@ -50,28 +66,7 @@ La confirmación previa de RF-10 (en bloques vacíos) y de RF-16 está en el có
 
 ## 2. Acordados y pendientes
 
-Se rediseña la aplicación actual tomando como referencia la forma de funcionar de Trello ([capturas](mejoras-trello/README.md)). Los bloques actuales pasan a ser las listas de un tablero.
-
-La base de datos ya está preparada para estos requisitos ([migracion-fase-1.sql](../supabase/migracion-fase-1.sql)), salvo el calendario, que solo necesita las fechas ya creadas. **Falta la interfaz.**
-
-### Tableros, listas y vistas
-
-- **RF-25 — Varios tableros:** cada usuario puede tener varios tableros, y cada tablero varias listas. El nombre de una lista es único dentro de su tablero.
-- **RF-26 — Cambiar de tablero:** desde cualquier tablero se accede a los demás, propios o compartidos, sin volver al inicio. Un botón "Cambiar de tablero" siempre visible muestra la lista y marca el actual.
-- **RF-27 — Vistas:** Tablero y Calendario. Quedan fuera Tabla, Cronograma, Panel y Mapa.
-
-### Tareas
-
-- **RF-28 — Estado:** pendiente, en proceso o terminada.
-- **RF-29 — Fechas:** fecha de inicio y fecha máxima de finalización, opcionales; la máxima no puede ser anterior a la de inicio. La tarjeta muestra las que tenga.
-- **RF-30 — Archivar:** las tareas se pueden archivar, además de eliminar.
-- **RF-31 — Orden:** se mantiene RF-17. Varias tareas pueden tener el mismo número. Una tarea con importancia 4 nunca aparece antes que una con importancia 1.
-
-### Calendario
-
-- **RF-32 — Una fecha:** una tarea con solo fecha de inicio o solo fecha máxima aparece en ese día.
-- **RF-33 — Periodo:** una tarea con las dos fechas aparece todos los días del periodo, ambos incluidos.
-- **RF-34 — Orden en el día:** igual que en las listas (RF-17).
+Rediseño inspirado en la forma de funcionar de Trello ([capturas](mejoras-trello/README.md)). La base de datos ya está preparada; **falta la interfaz**.
 
 ### Compartir tableros
 
@@ -83,12 +78,10 @@ La base de datos ya está preparada para estos requisitos ([migracion-fase-1.sql
 
 El dueño puede averiguar si un email está registrado al intentar invitarlo (aceptado).
 
-**Por revisar antes de publicar la función de compartir:** como la confirmación por correo está desactivada, cualquiera puede registrarse con un email ajeno y recibir las invitaciones dirigidas a él.
+**Por revisar antes de publicar la función de compartir:** como la confirmación por correo está desactivada, cualquiera puede registrarse con un email ajeno y recibir las invitaciones dirigidas a él. Además, la interfaz deberá ocultar al invitado las acciones que son solo del dueño.
 
-### Eliminar y recuperar
+### Recuperar borrados
 
-- **RF-40 — Confirmación:** antes de eliminar una tarea, una lista o un tablero. La del tablero indica cuántas listas y tareas contiene.
-- **RF-41 — Registro de borrados:** guarda las tareas eliminadas, también al borrar su lista o tablero, con tablero, lista, autor y fecha. Sin límite de tiempo.
 - **RF-42 — Restaurar:** quien tenga acceso al tablero puede consultar el registro y restaurar. Si la lista ya no existe, se vuelve a crear. Si se borró el tablero, solo el dueño puede recuperarlo y hay que volver a invitar; las listas que estaban vacías no se recuperan.
 
 ## 3. No funcionales
@@ -153,13 +146,12 @@ El dueño puede averiguar si un email está registrado al intentar invitarlo (ac
 
 ## 5. Propuestas sin decidir
 
-- Crear, abrir, renombrar y eliminar tableros desde la pantalla de inicio.
+- Pantalla de inicio con los tableros en cuadrícula.
 - Portada y fondo de cada tablero; marcar tableros como favoritos.
 - Menú lateral y barra inferior de vistas.
 - Desplazamiento horizontal entre listas y vertical dentro de cada una; contador de tarjetas y menú de opciones por lista.
 - Filtrar tarjetas.
 - Arrastrar tarjetas entre listas.
-- Navegar por el calendario (anterior, siguiente y "Hoy").
 - Bandeja de entrada para tareas sin lista.
 - Espacios de trabajo y plantillas.
 - Conectar calendarios externos (propuesta: dejarlo fuera).

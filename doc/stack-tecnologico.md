@@ -28,7 +28,7 @@ GitHub (rama main) ---> Vercel ---> archivos estáticos de la app
 - **React:** organiza la pantalla en componentes y mantiene estado local mediante hooks.
 - **TypeScript:** define tipos de dominio como `Block` y `Task`.
 - **CSS:** implementa el diseño adaptable, los colores y los temas claro y oscuro.
-- **Componentes:** `App` gestiona la sesión; `Board` coordina bloques y tareas; los componentes restantes presentan formularios, bloques y tareas.
+- **Componentes:** `App` gestiona la sesión; `Board` coordina tableros, listas y tareas; los componentes restantes presentan la barra de tableros, el calendario, los formularios, las listas y las tareas.
 
 ### Datos y autenticación
 
@@ -69,7 +69,8 @@ todo-list-app/
 ├── public/
 ├── supabase/
 │   ├── schema.sql
-│   └── migracion-fase-1.sql
+│   ├── migracion-fase-1.sql
+│   └── migracion-bloques-a-tableros.sql
 └── src/
     ├── main.tsx
     ├── App.tsx
@@ -78,10 +79,15 @@ todo-list-app/
     ├── App.css
     ├── lib/
     │   ├── supabase.ts
+    │   ├── dates.ts
+    │   ├── taskState.ts
     │   └── api.ts
     └── components/
         ├── AuthForm.tsx
         ├── Board.tsx
+        ├── BoardBar.tsx
+        ├── Calendar.tsx
+        ├── DateFields.tsx
         ├── TaskForm.tsx
         ├── BlockForm.tsx
         ├── TaskBlock.tsx
@@ -104,11 +110,11 @@ todo-list-app/
 | `tasks` | Tareas | `id`, `block_id`, `user_id` (autor), `text`, `importance`, `status`, `completed`, `start_date`, `due_date`, `archived_at`, `created_at` |
 | `deleted_tasks` | Registro de tareas borradas | tablero, lista, copia de la tarea, autor y fecha del borrado |
 
-- `status` admite `pendiente`, `en_proceso` y `terminada`. `completed` se mantiene sincronizado mientras la interfaz actual lo use.
+- `status` admite `pendiente`, `en_proceso` y `terminada`. `completed` es un campo antiguo que la base de datos mantiene sincronizado; la interfaz ya no lo usa.
 - Borrar un tablero o una lista borra en cascada su contenido y deja copia de las tareas en `deleted_tasks`.
 - Funciones disponibles desde la aplicación: `invite_to_board`, `list_board_members` y `restore_task`.
-- Cada usuario nuevo recibe un tablero con las listas Casa, Trabajo y Estudios.
-- La interfaz actual todavía no usa tableros, fechas, compartir ni el registro de borrados.
+- Cada usuario nuevo recibe los tableros Casa, Trabajo y Estudios, cada uno con la lista "Tareas pendientes".
+- La interfaz todavía no usa compartir ni el registro de borrados. En el código, una lista se llama `Block`.
 
 ## Tecnologías y versiones
 
@@ -134,7 +140,7 @@ No se usa framework CSS, librería de estado global, servidor propio, ORM ni emp
 
 ## Puesta en marcha local
 
-Requisitos: Node.js 22 o superior y un proyecto de Supabase en el que se hayan ejecutado `supabase/schema.sql` y después `supabase/migracion-fase-1.sql`.
+Requisitos: Node.js 22 o superior y un proyecto de Supabase en el que se hayan ejecutado `supabase/schema.sql`, `supabase/migracion-fase-1.sql` y `supabase/migracion-bloques-a-tableros.sql`, en ese orden.
 
 ```bash
 git clone https://github.com/j0saan97/TO-DO-LIST.git

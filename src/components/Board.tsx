@@ -3,6 +3,7 @@ import TaskForm from './TaskForm'
 import BlockForm from './BlockForm'
 import TaskBlock from './TaskBlock'
 import BoardBar from './BoardBar'
+import Calendar from './Calendar'
 import * as api from '../lib/api'
 import {
   EXTRA_BLOCK_CLASSES,
@@ -34,6 +35,7 @@ function Board() {
     () => localStorage.getItem(HIDE_COMPLETED_KEY) === 'true',
   )
   const [showArchived, setShowArchived] = useState(false)
+  const [view, setView] = useState<'tablero' | 'calendario'>('tablero')
   const colorTimer = useRef<number | undefined>(undefined)
 
   useEffect(() => {
@@ -242,9 +244,45 @@ function Board() {
     ? tasks.filter((t) => t.archivedAt !== null)
     : activeTasks.filter((t) => !hideCompleted || t.status !== 'terminada')
 
+  const viewSwitch = (
+    <div className="board-bar view-switch">
+      <nav aria-label="Vistas">
+        {(['tablero', 'calendario'] as const).map((v) => (
+          <button
+            key={v}
+            type="button"
+            aria-current={view === v ? 'page' : undefined}
+            onClick={() => setView(v)}
+          >
+            {v === 'tablero' ? 'Tablero' : 'Calendario'}
+          </button>
+        ))}
+      </nav>
+    </div>
+  )
+
+  if (view === 'calendario') {
+    return (
+      <>
+        {error && <p className="form-error board-error">{error}</p>}
+        {viewSwitch}
+        <Calendar
+          boards={boards}
+          blocks={allBlocks}
+          tasks={allTasks}
+          onOpenBoard={(id) => {
+            selectBoard(id)
+            setView('tablero')
+          }}
+        />
+      </>
+    )
+  }
+
   return (
     <>
       {error && <p className="form-error board-error">{error}</p>}
+      {viewSwitch}
       {activeBoard && (
         <BoardBar
           boards={boards}

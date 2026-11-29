@@ -162,6 +162,129 @@
   }
 }
 
+.calendar-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+
+  h2 {
+    margin: 0;
+    text-transform: capitalize;
+  }
+
+  div {
+    display: flex;
+    gap: 8px;
+  }
+}
+
+.calendar-header button,
+.calendar-day {
+  font: inherit;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-h);
+  cursor: pointer;
+}
+
+.calendar-header button {
+  min-width: 44px;
+  min-height: 36px;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 24px;
+}
+
+.calendar-weekday {
+  text-align: center;
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+.calendar-day {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  min-height: 92px;
+  padding: 4px;
+  font-size: 13px;
+  text-align: left;
+
+  &.outside {
+    opacity: 0.4;
+  }
+
+  &.is-today > span:first-child {
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  &.selected {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+  }
+}
+
+.calendar-entry {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding-left: 4px;
+  border-left: 4px solid var(--border);
+  font-size: 12px;
+
+  &.completed {
+    border-color: #16a34a;
+  }
+
+  &.in-progress {
+    border-color: #eab308;
+  }
+
+  &.overdue {
+    border-color: #dc2626;
+  }
+}
+
+/* En el móvil no cabe el texto: cada tarea queda como una raya de color */
+@media (max-width: 600px) {
+  .calendar-day {
+    min-height: 52px;
+  }
+
+  .calendar-entry {
+    height: 4px;
+    padding: 0;
+    border-left: 0;
+    border-top: 4px solid var(--border);
+    font-size: 0;
+  }
+}
+
+.calendar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.calendar-task {
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+}
+
 .board-error {
   margin-bottom: 12px;
   font-size: 14px;

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import DateFields from './DateFields'
-import { formatDate, isInvalidRange, today } from '../lib/dates'
+import { formatDate, isInvalidRange } from '../lib/dates'
+import { isOverdue, stateClass } from '../lib/taskState'
 import {
   TASK_STATUS_LABELS,
   type Block,
@@ -41,7 +42,7 @@ function TaskItem({
 
   const isDone = task.status === 'terminada'
   const isArchived = task.archivedAt !== null
-  const isOverdue = !isDone && task.dueDate !== null && task.dueDate < today()
+  const overdue = isOverdue(task)
 
   const handleSave = () => {
     const trimmed = text.trim()
@@ -104,18 +105,9 @@ function TaskItem({
     )
   }
 
-  // El color del borde indica el estado; vencida manda sobre en proceso
-  const stateClass = isDone
-    ? ' completed'
-    : isOverdue
-      ? ' overdue'
-      : task.status === 'en_proceso'
-        ? ' in-progress'
-        : ''
-
   return (
     <li
-      className={`task-item${stateClass}${isTopPriority ? ' top-priority' : ''}${
+      className={`task-item ${stateClass(task)}${isTopPriority ? ' top-priority' : ''}${
         isArchived ? ' archived' : ''
       }`}
     >
@@ -133,7 +125,7 @@ function TaskItem({
           {task.startDate && <span>Inicio {formatDate(task.startDate)}</span>}
           {task.dueDate && (
             <span className="task-due">
-              {isOverdue ? 'Vencida' : 'Máx.'} {formatDate(task.dueDate)}
+              {overdue ? 'Vencida' : 'Máx.'} {formatDate(task.dueDate)}
             </span>
           )}
         </p>

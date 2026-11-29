@@ -43,7 +43,8 @@ Revertir un `commit` y hacer `push` recupera el código anterior, pero **no desh
 |---|---|
 | [schema.sql](../supabase/schema.sql) | Esquema inicial. |
 | [migracion-fase-1.sql](../supabase/migracion-fase-1.sql) | Tableros, miembros, estados, fechas, archivado, permisos y registro de tareas borradas. Ejecutado el 2026-11-29; no volver a ejecutarlo. |
+| [migracion-bloques-a-tableros.sql](../supabase/migracion-bloques-a-tableros.sql) | Convierte los bloques antiguos en tableros y cambia los tableros iniciales de las cuentas nuevas. Ejecutado el 2026-11-29; no volver a ejecutarlo. |
 
-Para crear la base desde cero se ejecutan los dos, en ese orden.
+Para crear la base desde cero se ejecutan los tres, en ese orden.
 
 La configuración inicial paso a paso está en [GUIA-TO-DO-LIST.md](../GUIA-TO-DO-LIST.md).

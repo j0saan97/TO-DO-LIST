@@ -2,7 +2,7 @@
 
 Objetivo final: usar esta app en un móvil Android como una app más (icono en la pantalla de inicio, pantalla completa), con las tareas guardadas en Supabase y sin pasar por ninguna tienda de aplicaciones.
 
-> Esta guía cuenta cómo se construyó la primera versión. El estado actual está en [doc/](doc/README.md). Desde entonces, la base de datos se ha ampliado con [migracion-fase-1.sql](supabase/migracion-fase-1.sql): al recrear el proyecto hay que ejecutarlo después de los pasos 1.3 a 1.5.
+> Esta guía cuenta cómo se construyó la primera versión. El estado actual está en [doc/](doc/README.md). Desde entonces, la base de datos se ha ampliado con [migracion-fase-1.sql](supabase/migracion-fase-1.sql): al recrear el proyecto hay que ejecutarlo después de los pasos 1.3 a 1.5, y a continuación [migracion-bloques-a-tableros.sql](supabase/migracion-bloques-a-tableros.sql).
 
 ## Punto de partida y camino elegido
 

@@ -2,7 +2,7 @@
 
 ## Visión
 
-Ofrecer una lista de tareas sencilla, personal y accesible desde el navegador o desde un móvil como aplicación web instalable. Las tareas se organizan en bloques para que cada usuario pueda separar sus actividades y consultarlas en distintos dispositivos.
+Ofrecer una lista de tareas sencilla, personal y accesible desde el navegador o desde un móvil como aplicación web instalable. Las tareas se organizan en tableros y listas para que cada usuario pueda separar sus actividades y consultarlas en distintos dispositivos.
 
 ## Problema que resuelve
 
@@ -17,20 +17,20 @@ Una lista plana mezcla tareas de distintos ámbitos y puede ser difícil de cons
 ## Objetivos del producto
 
 1. Permitir el registro y el acceso con email y contraseña.
-2. Separar las tareas personales en bloques configurables.
+2. Separar las tareas en tableros y listas configurables.
 3. Guardar los cambios en la nube y asociar cada dato a su propietario.
 4. Proporcionar una interfaz adaptable a escritorio y móvil.
 5. Hacer que la aplicación pueda instalarse como PWA.
 
 ## Alcance actual
 
-La aplicación permite crear una cuenta e iniciar y cerrar sesión; gestionar bloques; crear, editar, completar y eliminar tareas; asignar tareas a bloques y establecer su orden de importancia; elegir el color de los bloques; y ocultar las tareas completadas. Los datos se guardan en Supabase y cada usuario solo accede a sus propios datos (hasta que se pueda compartir tableros). Las cuentas nuevas reciben los bloques iniciales Casa, Trabajo y Estudios.
+La aplicación permite crear una cuenta e iniciar y cerrar sesión; gestionar tableros y listas; crear, editar, archivar y eliminar tareas con estado, importancia y fechas; ver en un calendario las tareas de todos los tableros; elegir el color de las listas; y ocultar las tareas completadas. Los datos se guardan en Supabase y cada usuario solo accede a los suyos. Las cuentas nuevas reciben los tableros Casa, Trabajo y Estudios.
 
 La interfaz web se sirve como aplicación estática y puede instalarse como PWA. La aplicación requiere conexión a internet para leer y guardar datos: la caché de la PWA no implementa sincronización de tareas sin conexión.
 
 ## Siguiente versión
 
-Se va a rediseñar la aplicación tomando como referencia la forma de funcionar de Trello: varios tableros por usuario, compartidos por email; estados y fechas en las tareas; vista de calendario; y recuperación de tareas borradas. La base de datos ya está preparada, pero la interfaz todavía no. El detalle está en [requisitos.md](requisitos.md).
+Compartir tableros por email y recuperar tareas borradas. La base de datos ya está preparada, pero la interfaz todavía no. El detalle está en [requisitos.md](requisitos.md).
 
 ## Fuera del alcance
 
@@ -40,13 +40,13 @@ Se va a rediseñar la aplicación tomando como referencia la forma de funcionar 
 - Inicio de sesión con proveedores sociales.
 - Eliminación de cuenta desde la interfaz.
 - Publicación como aplicación nativa o distribución en tiendas.
-- Renombrar o reordenar bloques mediante acciones de arrastrar y soltar (renombrar sí está disponible; el reordenamiento aún no).
+- Reordenar listas o tareas arrastrándolas.
 
 Estas funciones son posibles evoluciones, no capacidades que deban darse por implementadas.
 
 ## Criterios de éxito
 
-- El usuario puede administrar sus bloques y tareas tras autenticarse.
+- El usuario puede administrar sus tableros, listas y tareas tras autenticarse.
 - Los datos persisten después de recargar la aplicación.
 - Las cuentas distintas no pueden acceder a los datos de las demás.
 - La interfaz puede usarse en escritorio y en pantallas móviles.

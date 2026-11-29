@@ -1,6 +1,6 @@
 # To-Do List
 
-Aplicación web de tareas organizadas en bloques, con cuentas de usuario y datos en la nube. Se puede instalar en el móvil como PWA.
+Aplicación web de tareas organizadas en tableros y listas, con fechas, estados y calendario, con cuentas de usuario y datos en la nube. Se puede instalar en el móvil como PWA.
 
 - **Aplicación publicada:** <https://to-do-list-topaz-phi-27.vercel.app>
 - **Tecnologías:** React, TypeScript, Vite, Supabase y Vercel.
