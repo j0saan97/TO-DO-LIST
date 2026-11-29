@@ -1,5 +1,12 @@
+// Tablero: agrupa listas (en el código, "Block")
+export interface BoardInfo {
+  id: string
+  name: string
+}
+
 export interface Block {
   id: string
+  boardId: string
   name: string
   className: string
   // Color elegido por el usuario; si no hay, manda el de className

@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import TaskForm from './TaskForm'
 import BlockForm from './BlockForm'
 import TaskBlock from './TaskBlock'
+import BoardBar from './BoardBar'
 import * as api from '../lib/api'
 import {
   EXTRA_BLOCK_CLASSES,
+  type BoardInfo,
   type Block,
   type Task,
   type TaskChanges,
@@ -12,10 +14,19 @@ import {
 
 const COLOR_SAVE_DELAY = 400
 const HIDE_COMPLETED_KEY = 'hideCompleted'
+const ACTIVE_BOARD_KEY = 'activeBoard'
+const FIRST_LIST_NAME = 'Tareas pendientes'
+
+const extraClass = (index: number) =>
+  EXTRA_BLOCK_CLASSES[index % EXTRA_BLOCK_CLASSES.length]
 
 function Board() {
-  const [tasks, setTasks] = useState<Task[]>([])
-  const [blocks, setBlocks] = useState<Block[]>([])
+  const [allTasks, setTasks] = useState<Task[]>([])
+  const [allBlocks, setBlocks] = useState<Block[]>([])
+  const [boards, setBoards] = useState<BoardInfo[]>([])
+  const [selectedBoard, setSelectedBoard] = useState(
+    () => localStorage.getItem(ACTIVE_BOARD_KEY) ?? '',
+  )
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [hideCompleted, setHideCompleted] = useState(
@@ -24,14 +35,28 @@ function Board() {
   const colorTimer = useRef<number | undefined>(undefined)
 
   useEffect(() => {
-    Promise.all([api.fetchBlocks(), api.fetchTasks()])
-      .then(([loadedBlocks, loadedTasks]) => {
+    Promise.all([api.fetchBoards(), api.fetchBlocks(), api.fetchTasks()])
+      .then(([loadedBoards, loadedBlocks, loadedTasks]) => {
+        setBoards(loadedBoards)
         setBlocks(loadedBlocks)
         setTasks(loadedTasks)
       })
       .catch(() => setError('No se pudieron cargar los datos.'))
       .finally(() => setIsLoading(false))
   }, [])
+
+  // Si el tablero guardado ya no existe, se muestra el primero
+  const activeBoard = boards.find((b) => b.id === selectedBoard) ?? boards[0]
+  // Listas y tareas del tablero que se está viendo
+  const blocks = allBlocks.filter((b) => b.boardId === activeBoard?.id)
+  const blockIds = new Set(blocks.map((b) => b.id))
+  const tasks = allTasks.filter((t) => blockIds.has(t.blockId))
+
+  const selectBoard = (id: string) => {
+    localStorage.setItem(ACTIVE_BOARD_KEY, id)
+    setSelectedBoard(id)
+    setError('')
+  }
 
   // Ejecuta una operación contra Supabase y avisa si falla
   const run = async (action: () => Promise<void>) => {
@@ -49,26 +74,77 @@ function Board() {
       setTasks((prev) => [...prev, task])
     })
 
+  // Pide el nombre de un tablero; null si se cancela o ya existe
+  const askBoardName = (message: string, current = '') => {
+    const name = window.prompt(message, current)?.trim()
+    if (!name || name === current) return null
+
+    const isDuplicate = boards.some(
+      (b) => b.name !== current && b.name.toLowerCase() === name.toLowerCase(),
+    )
+    if (isDuplicate) {
+      setError('Ya existe un tablero con ese nombre.')
+      return null
+    }
+    return name
+  }
+
+  const handleAddBoard = () => {
+    const name = askBoardName('Nombre del nuevo tablero:')
+    if (!name) return
+
+    return run(async () => {
+      const board = await api.addBoard(name)
+      setBoards((prev) => [...prev, board])
+      selectBoard(board.id)
+      const block = await api.addBlock(board.id, FIRST_LIST_NAME, extraClass(boards.length))
+      setBlocks((prev) => [...prev, block])
+    })
+  }
+
+  const handleRenameBoard = () => {
+    const { id, name: current } = activeBoard
+    const name = askBoardName('Nuevo nombre del tablero:', current)
+    if (!name) return
+
+    return run(async () => {
+      await api.renameBoard(id, name)
+      setBoards((prev) => prev.map((b) => (b.id === id ? { ...b, name } : b)))
+    })
+  }
+
+  const handleDeleteBoard = () => {
+    const { id, name } = activeBoard
+    const question = `¿Eliminar el tablero "${name}"? Contiene ${blocks.length} lista(s) y ${tasks.length} tarea(s).`
+    if (!window.confirm(question)) return
+
+    return run(async () => {
+      await api.deleteBoard(id)
+      setBoards((prev) => prev.filter((b) => b.id !== id))
+      setBlocks((prev) => prev.filter((b) => b.boardId !== id))
+      setTasks((prev) => prev.filter((t) => !blockIds.has(t.blockId)))
+    })
+  }
+
   const handleAddBlock = (name: string) => {
     if (blocks.some((b) => b.name === name)) return
 
-    const className = EXTRA_BLOCK_CLASSES[blocks.length % EXTRA_BLOCK_CLASSES.length]
     return run(async () => {
-      const block = await api.addBlock(name, className)
+      const block = await api.addBlock(activeBoard.id, name, extraClass(blocks.length))
       setBlocks((prev) => [...prev, block])
     })
   }
 
   const handleRenameBlock = (id: string) => {
     const current = blocks.find((b) => b.id === id)?.name ?? ''
-    const name = window.prompt('Nuevo nombre del bloque:', current)?.trim()
+    const name = window.prompt('Nuevo nombre de la lista:', current)?.trim()
     if (!name || name === current) return
 
     const isDuplicate = blocks.some(
       (b) => b.id !== id && b.name.toLowerCase() === name.toLowerCase(),
     )
     if (isDuplicate) {
-      setError('Ya existe un bloque con ese nombre.')
+      setError('Ya existe una lista con ese nombre.')
       return
     }
 
@@ -88,14 +164,11 @@ function Board() {
   const handleDeleteBlock = (id: string) => {
     const name = blocks.find((b) => b.id === id)?.name
     const count = tasks.filter((t) => t.blockId === id).length
-    if (
-      count > 0 &&
-      !window.confirm(
-        `El bloque "${name}" tiene ${count} tarea(s). ¿Eliminarlo junto con sus tareas?`,
-      )
-    ) {
-      return
-    }
+    const question =
+      count > 0
+        ? `La lista "${name}" tiene ${count} tarea(s). ¿Eliminarla junto con sus tareas?`
+        : `¿Eliminar la lista "${name}"?`
+    if (!window.confirm(question)) return
 
     return run(async () => {
       await api.deleteBlock(id)
@@ -137,11 +210,15 @@ function Board() {
     })
   }
 
-  const handleDelete = (id: number) =>
-    run(async () => {
+  const handleDelete = (id: number) => {
+    const text = tasks.find((t) => t.id === id)?.text
+    if (!window.confirm(`¿Eliminar la tarea "${text}"?`)) return
+
+    return run(async () => {
       await api.deleteTask(id)
       setTasks((prev) => prev.filter((t) => t.id !== id))
     })
+  }
 
   const handleEdit = (id: number, changes: TaskChanges) =>
     run(async () => {
@@ -156,8 +233,27 @@ function Board() {
   return (
     <>
       {error && <p className="form-error board-error">{error}</p>}
-      {blocks.length > 0 && <TaskForm blocks={blocks} onAdd={handleAdd} />}
-      <BlockForm blocks={blocks} onAddBlock={handleAddBlock} />
+      {activeBoard && (
+        <BoardBar
+          boards={boards}
+          activeId={activeBoard.id}
+          onSelect={selectBoard}
+          onAdd={handleAddBoard}
+          onRename={handleRenameBoard}
+          onDelete={handleDeleteBoard}
+        />
+      )}
+      {/* La key vacía los formularios al cambiar de tablero */}
+      {blocks.length > 0 && (
+        <TaskForm key={`task-${activeBoard.id}`} blocks={blocks} onAdd={handleAdd} />
+      )}
+      {activeBoard && (
+        <BlockForm
+          key={`list-${activeBoard.id}`}
+          blocks={blocks}
+          onAddBlock={handleAddBlock}
+        />
+      )}
       <label className="board-filter">
         <input
           type="checkbox"

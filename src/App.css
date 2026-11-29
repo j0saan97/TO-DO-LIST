@@ -119,6 +119,49 @@
   }
 }
 
+.board-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+
+  nav,
+  .board-bar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  button {
+    font: inherit;
+    font-size: 14px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-h);
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--accent-border);
+    }
+  }
+
+  button[aria-current='page'] {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  @media (pointer: coarse) {
+    button {
+      min-height: 44px;
+    }
+  }
+}
+
 .board-error {
   margin-bottom: 12px;
   font-size: 14px;

@@ -2,6 +2,8 @@
 
 Objetivo final: usar esta app en un móvil Android como una app más (icono en la pantalla de inicio, pantalla completa), con las tareas guardadas en Supabase y sin pasar por ninguna tienda de aplicaciones.
 
+> Esta guía cuenta cómo se construyó la primera versión. El estado actual está en [doc/](doc/README.md). Desde entonces, la base de datos se ha ampliado con [migracion-fase-1.sql](supabase/migracion-fase-1.sql): al recrear el proyecto hay que ejecutarlo después de los pasos 1.3 a 1.5.
+
 ## Punto de partida y camino elegido
 
 **Punto de partida** (commit `e5a908b`): una app web React 19 + TypeScript + Vite con bloques editables (crear, borrar, cambiar color) y tareas (crear, editar, completar, borrar, ordenadas por importancia). Todo el estado vivía en memoria: al recargar la página se perdía.
@@ -18,7 +20,7 @@ Objetivo final: usar esta app en un móvil Android como una app más (icono en l
 | 5 | Ajustes para pantalla de móvil | Hecho |
 | 6 | La app convertida en PWA instalable | Hecho |
 | 7 | La app publicada en internet | Hecho |
-| 8 | La app instalada y probada en el móvil | Pendiente |
+| 8 | La app instalada y probada en el móvil | Hecho |
 
 **Decisiones técnicas:**
 
@@ -26,7 +28,7 @@ Objetivo final: usar esta app en un móvil Android como una app más (icono en l
 - **Supabase** como backend: base de datos Postgres, autenticación y API lista sin escribir servidor.
 - **Inicio de sesión con email y contraseña.** La clave de Supabase viaja dentro del código que se descarga el navegador y cualquiera puede verla; sin usuarios, cualquiera podría leer o borrar las tareas. Con login, cada persona solo ve las suyas.
 - **Vercel** como hosting gratuito, conectado al repositorio de GitHub.
-- **Ramas de Git**: se desarrolla en `dev`; `main` guarda la última copia que funciona y es la que se publica.
+- **Ramas de Git**: se trabaja solo en `main`, que es la que se publica.
 
 **Camino descartado:** empaquetar la app con Capacitor para generar un APK. Sigue siendo posible más adelante, encima de lo ya hecho, si algún día se quiere publicar en Google Play (ver el apéndice).
 
@@ -201,7 +203,7 @@ export const supabase = createClient(
 
 ### 3.1 Configurar Supabase
 
-**Authentication → Sign In / Providers → Email**: activado por defecto. Durante el desarrollo conviene desactivar **Confirm email** para poder registrarse sin esperar correos; volver a activarlo antes de publicar.
+**Authentication → Sign In / Providers → Email**: activado por defecto. **Confirm email** está desactivado, porque el servicio de correo gratuito de Supabase no sirve para otros usuarios. Activarlo requiere un servicio de correo propio.
 
 ### 3.2 Pantalla de acceso
 
@@ -346,7 +348,7 @@ En Supabase: **Authentication → URL Configuration → Site URL**, poner la dir
 ### 7.3 Cómo se actualiza a partir de ahora
 
 - Cada `git push` a `main` publica una versión nueva automáticamente.
-- Cada `git push` a `dev` crea una dirección de prueba aparte, sin tocar la publicada.
+- Los cambios de base de datos no se publican solos: se ejecutan a mano en Supabase (ver [despliegue](doc/despliegue.md)).
 - El móvil recibe la versión nueva al abrir la app (a veces hace falta cerrarla y abrirla otra vez).
 
 ### 7.4 Comprobar
@@ -383,8 +385,8 @@ Con el móvil conectado por USB y la *Depuración USB* activada (Ajustes → Opc
 
 ### 8.4 Antes de compartirla con otras personas
 
-- [ ] Activar **Confirm email** en Supabase
-- [ ] Confirmar que RLS sigue activo en las dos tablas
+- [ ] Si se abre al público, activar **Confirm email** con un servicio de correo propio
+- [ ] Confirmar que RLS sigue activo en todas las tablas
 - [ ] Confirmar que `.env` no está en Git
 
 ---
@@ -394,7 +396,7 @@ Con el móvil conectado por USB y la *Depuración USB* activada (Ajustes → Opc
 - Recuperación de contraseña e inicio de sesión con Google.
 - Uso sin conexión con sincronización posterior (hoy la app abre sin conexión, pero no puede leer ni guardar tareas).
 - Sincronización en tiempo real entre dispositivos (Supabase Realtime).
-- Renombrar y reordenar bloques.
+- Reordenar bloques (renombrar ya está hecho).
 - Notificaciones y recordatorios.
 - Dominio propio en lugar de la dirección `vercel.app`.
 

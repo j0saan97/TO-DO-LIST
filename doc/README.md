@@ -8,10 +8,9 @@ Documentación funcional y técnica de la aplicación. Los documentos distinguen
 ## Documentos
 
 - [Visión y alcance](vision-y-alcance.md): propósito, usuarios, alcance y límites del producto.
-- [Requisitos funcionales](requisitos-funcionales.md): acciones y comportamientos que ofrece la aplicación.
-- [Requisitos no funcionales](requisitos-no-funcionales.md): seguridad, compatibilidad, usabilidad y operación.
-- [Stack tecnológico](stack-tecnologico.md): arquitectura y responsabilidades de cada capa.
-- [Stack tecnológico usado](stack-tecnologico-usado.md): tecnologías y dependencias presentes en el proyecto.
+- [Requisitos](requisitos.md): lo implementado, lo acordado, los requisitos no funcionales y los pendientes.
+- [Stack tecnológico](stack-tecnologico.md): arquitectura, modelo de datos, tecnologías y puesta en marcha.
+- [Despliegue](despliegue.md): enlace publicado y cómo se coordinan Vercel y Supabase.
 - [Fases del proyecto](fases.md): tareas de construcción y evolución en orden.
 
 Para instrucciones detalladas de configuración y puesta en marcha, consulta [GUIA-TO-DO-LIST.md](../GUIA-TO-DO-LIST.md).

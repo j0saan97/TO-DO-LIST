@@ -127,7 +127,7 @@ function TaskBlock({
               </button>
               {canDelete && (
                 <button type="button" onClick={() => onDeleteBlock(id)}>
-                  Eliminar bloque
+                  Eliminar lista
                 </button>
               )}
             </div>

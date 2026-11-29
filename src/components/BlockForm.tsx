@@ -26,14 +26,14 @@ function BlockForm({ blocks, onAddBlock }: BlockFormProps) {
     <form className="task-form block-form" onSubmit={handleSubmit}>
       <input
         type="text"
-        placeholder="Nuevo bloque..."
+        placeholder="Nueva lista..."
         value={name}
         onChange={(e) => setName(e.target.value)}
       />
       <button type="submit" disabled={!trimmed || isDuplicate}>
-        Añadir bloque
+        Añadir lista
       </button>
-      {isDuplicate && <p className="form-error">Ya existe un bloque con ese nombre</p>}
+      {isDuplicate && <p className="form-error">Ya existe una lista con ese nombre</p>}
     </form>
   )
 }

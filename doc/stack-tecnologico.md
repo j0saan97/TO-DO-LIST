@@ -33,10 +33,10 @@ GitHub (rama main) ---> Vercel ---> archivos estáticos de la app
 ### Datos y autenticación
 
 - **Supabase Auth:** registro, inicio y cierre de sesión.
-- **PostgreSQL en Supabase:** almacena cuentas, bloques y tareas.
+- **PostgreSQL en Supabase:** almacena cuentas, tableros, listas y tareas.
 - **API automática de Supabase y `@supabase/supabase-js`:** comunica el cliente con la base de datos.
 - **`src/lib/api.ts`:** concentra lecturas y escrituras y adapta nombres de columnas SQL (`snake_case`) a los tipos de la aplicación (`camelCase`).
-- **RLS:** aplica autorización por fila para limitar los datos a su propietario.
+- **RLS:** aplica autorización por fila para limitar los datos a su propietario y a los invitados de cada tablero.
 
 ### Distribución web y PWA
 
@@ -68,7 +68,8 @@ todo-list-app/
 ├── .env.example
 ├── public/
 ├── supabase/
-│   └── schema.sql
+│   ├── schema.sql
+│   └── migracion-fase-1.sql
 └── src/
     ├── main.tsx
     ├── App.tsx
@@ -95,29 +96,58 @@ todo-list-app/
 
 ## Modelo de datos
 
-La base de datos tiene dos tablas principales.
-
-### `blocks`
-
-| Columna | Tipo | Descripción |
+| Tabla | Contenido | Columnas principales |
 |---|---|---|
-| `id` | `uuid` | Identificador del bloque. |
-| `user_id` | `uuid` | Propietario del bloque. |
-| `name` | `text` | Nombre único dentro de la cuenta del usuario. |
-| `class_name` | `text` | Clase CSS con el color predeterminado. |
-| `color` | `text` | Color personalizado opcional. |
-| `created_at` | `timestamptz` | Fecha de creación. |
+| `boards` | Tableros | `id`, `owner_id`, `name`, `created_at` |
+| `board_members` | Personas invitadas a un tablero | `board_id`, `user_id`, `created_at` |
+| `blocks` | Listas de un tablero | `id`, `board_id`, `user_id` (autor), `name` (único en el tablero), `class_name`, `color`, `created_at` |
+| `tasks` | Tareas | `id`, `block_id`, `user_id` (autor), `text`, `importance`, `status`, `completed`, `start_date`, `due_date`, `archived_at`, `created_at` |
+| `deleted_tasks` | Registro de tareas borradas | tablero, lista, copia de la tarea, autor y fecha del borrado |
 
-### `tasks`
+- `status` admite `pendiente`, `en_proceso` y `terminada`. `completed` se mantiene sincronizado mientras la interfaz actual lo use.
+- Borrar un tablero o una lista borra en cascada su contenido y deja copia de las tareas en `deleted_tasks`.
+- Funciones disponibles desde la aplicación: `invite_to_board`, `list_board_members` y `restore_task`.
+- Cada usuario nuevo recibe un tablero con las listas Casa, Trabajo y Estudios.
+- La interfaz actual todavía no usa tableros, fechas, compartir ni el registro de borrados.
 
-| Columna | Tipo | Descripción |
-|---|---|---|
-| `id` | `bigint` | Identificador autogenerado. |
-| `user_id` | `uuid` | Propietario de la tarea. |
-| `block_id` | `uuid` | Bloque al que pertenece. |
-| `text` | `text` | Texto de la tarea. |
-| `importance` | `integer` | Orden dentro del bloque. |
-| `completed` | `boolean` | Indica si la tarea está completada. |
-| `created_at` | `timestamptz` | Fecha de creación. |
+## Tecnologías y versiones
 
-La eliminación de un bloque borra en cascada sus tareas. El trigger de autenticación crea los bloques Casa, Trabajo y Estudios para cada usuario nuevo.
+Las versiones son los rangos declarados en `package.json`.
+
+| Tecnología | Versión | Uso |
+|---|---:|---|
+| TypeScript | `~6.0.2` | Lenguaje y comprobación estática. |
+| React y React DOM | `^19.2.7` | Interfaz y renderizado en el navegador. |
+| CSS y HTML | — | Estilos propios, diseño adaptable, temas y documento base. |
+| Vite | `^8.1.1` | Servidor de desarrollo y compilación estática. |
+| `@vitejs/plugin-react` | `^6.0.3` | Integración de React con Vite. |
+| ESLint | `^10.6.0` | Análisis estático. |
+| `typescript-eslint` | `^8.62.0` | Reglas de ESLint para TypeScript. |
+| Supabase (PostgreSQL) | Gestionado | Autenticación, API y base de datos. |
+| `@supabase/supabase-js` | `^2.117.2` | Cliente de Supabase en el navegador. |
+| `vite-plugin-pwa` | `^2.0.0` | Manifiesto y service worker. |
+| `@vite-pwa/assets-generator` | `^2.0.0` | Iconos de la PWA. |
+| Vercel | Gestionado | Hosting de la aplicación compilada. |
+| Git y GitHub | — | Control de versiones y origen de la publicación. |
+
+No se usa framework CSS, librería de estado global, servidor propio, ORM ni empaquetador móvil nativo como Capacitor.
+
+## Puesta en marcha local
+
+Requisitos: Node.js 22 o superior y un proyecto de Supabase en el que se hayan ejecutado `supabase/schema.sql` y después `supabase/migracion-fase-1.sql`.
+
+```bash
+git clone https://github.com/j0saan97/TO-DO-LIST.git
+cd TO-DO-LIST
+npm install
+```
+
+Copiar `.env.example` a `.env` y configurar `VITE_SUPABASE_URL` y `VITE_SUPABASE_KEY` con la URL y la clave pública del proyecto (nunca la secreta). Después, `npm run dev`.
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Servidor local de Vite. |
+| `npm run build` | Comprueba tipos y genera la versión de producción. |
+| `npm run preview` | Sirve en local la compilación de producción. |
+| `npm run lint` | Ejecuta ESLint. |
+| `npm run icons` | Genera los iconos. |

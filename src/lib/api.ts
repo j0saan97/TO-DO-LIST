@@ -1,8 +1,9 @@
-import type { Block, Task, TaskChanges } from '../types'
+import type { BoardInfo, Block, Task, TaskChanges } from '../types'
 import { supabase } from './supabase'
 
 interface BlockRow {
   id: string
+  board_id: string
   name: string
   class_name: string
   color: string | null
@@ -16,11 +17,13 @@ interface TaskRow {
   completed: boolean
 }
 
-const BLOCK_COLUMNS = 'id, name, class_name, color'
+const BOARD_COLUMNS = 'id, name'
+const BLOCK_COLUMNS = 'id, board_id, name, class_name, color'
 const TASK_COLUMNS = 'id, text, block_id, importance, completed'
 
 const toBlock = (row: BlockRow): Block => ({
   id: row.id,
+  boardId: row.board_id,
   name: row.name,
   className: row.class_name,
   color: row.color ?? undefined,
@@ -40,6 +43,38 @@ const toTaskRow = (changes: Partial<Omit<Task, 'id'>>) => ({
   importance: changes.importance,
   completed: changes.completed,
 })
+
+export async function fetchBoards(): Promise<BoardInfo[]> {
+  const { data, error } = await supabase
+    .from('boards')
+    .select(BOARD_COLUMNS)
+    .order('created_at')
+    .overrideTypes<BoardInfo[], { merge: false }>()
+  if (error) throw error
+  return data
+}
+
+export async function addBoard(name: string): Promise<BoardInfo> {
+  const { data, error } = await supabase
+    .from('boards')
+    .insert({ name })
+    .select(BOARD_COLUMNS)
+    .single()
+    .overrideTypes<BoardInfo, { merge: false }>()
+  if (error) throw error
+  return data
+}
+
+export async function renameBoard(id: string, name: string): Promise<void> {
+  const { error } = await supabase.from('boards').update({ name }).eq('id', id)
+  if (error) throw error
+}
+
+// Las listas y tareas del tablero se borran en cascada en la base de datos
+export async function deleteBoard(id: string): Promise<void> {
+  const { error } = await supabase.from('boards').delete().eq('id', id)
+  if (error) throw error
+}
 
 export async function fetchBlocks(): Promise<Block[]> {
   const { data, error } = await supabase
@@ -61,10 +96,14 @@ export async function fetchTasks(): Promise<Task[]> {
   return data.map(toTask)
 }
 
-export async function addBlock(name: string, className: string): Promise<Block> {
+export async function addBlock(
+  boardId: string,
+  name: string,
+  className: string,
+): Promise<Block> {
   const { data, error } = await supabase
     .from('blocks')
-    .insert({ name, class_name: className })
+    .insert({ board_id: boardId, name, class_name: className })
     .select(BLOCK_COLUMNS)
     .single()
     .overrideTypes<BlockRow, { merge: false }>()

@@ -1,6 +1,6 @@
 # Fases del proyecto
 
-Orden de trabajo del proyecto desde la primera versión hasta posibles mejoras. Las fases 0–7 reflejan las etapas ya documentadas de construcción. La fase 8 queda pendiente de confirmación de instalación y validación final en un dispositivo real.
+Orden de trabajo del proyecto desde la primera versión hasta posibles mejoras. Las fases 0–8 son la primera versión, ya terminada. Después viene el rediseño inspirado en Trello.
 
 | Orden | Fase | Tareas | Estado |
 |---:|---|---|---|
@@ -12,26 +12,31 @@ Orden de trabajo del proyecto desde la primera versión hasta posibles mejoras. 
 | 5 | Adaptación móvil | Ajustar el tablero, formularios, controles táctiles y áreas seguras para pantallas móviles. | Hecha |
 | 6 | PWA | Configurar manifiesto, iconos, service worker e instalación desde un navegador compatible. | Hecha |
 | 7 | Publicación web | Configurar Vercel, variables de entorno y publicación conectada al repositorio de GitHub. | Hecha |
-| 8 | Validación en dispositivo | Instalar la PWA en un móvil real y completar una verificación final de sesión, tareas, bloques y presentación. | Pendiente de confirmar |
+| 8 | Validación en dispositivo | Instalar la PWA en un móvil real y completar una verificación final de sesión, tareas, bloques y presentación. | Hecha |
 
-## Mejoras posteriores propuestas
+## Rediseño
 
-Estas tareas no forman parte de las fases ya completadas y no están implementadas:
+| Orden | Fase | Tareas | Estado |
+|---:|---|---|---|
+| 1 | Base de datos | Tableros, miembros, estados, fechas, archivado, permisos y registro de borrados. | Script ejecutado; pendiente de verificar |
+| 2 | Tableros y listas | Pantalla "Tus tableros", cambiar de tablero, listas en columnas y recuperar borrados. | Pendiente |
+| 3 | Tareas | Estados, fechas y archivado. | Pendiente |
+| 4 | Calendario | Tareas por día según sus fechas. | Pendiente |
+| 5 | Compartir | Invitar por email y gestionar miembros. | Pendiente |
 
-1. Añadir recuperación de contraseña y configurar un servicio de correo adecuado.
-2. Implementar reordenamiento de bloques.
-3. Evaluar requisitos de privacidad y añadir eliminación de cuenta si se abre al público.
-4. Incorporar sincronización en tiempo real, solo si se requiere.
-5. Diseñar persistencia offline y sincronización posterior, si se requiere.
-6. Añadir fechas límite, recordatorios y notificaciones, si se requiere.
-7. Evaluar empaquetado con Capacitor o distribución en tiendas, si se requiere.
+El resto de mejoras sin fase asignada está en [requisitos.md](requisitos.md).
+
+## Seguridad
+
+- [ ] **Cambiar la clave secreta de Supabase.** Se compartió en un chat el 2026-11-29 y se salta la seguridad por filas. En **Project Settings → API Keys → Secret keys**, crear una nueva y eliminar la anterior. La aplicación no la usa.
+
+Las claves secretas no se escriben en el repositorio, en `.env` ni en la documentación. La aplicación solo usa la clave publicable.
 
 ## Referencias de ejecución
 
-Los comandos para desarrollo, compilación y lint están en [stack-tecnologico-usado.md](stack-tecnologico-usado.md). La guía detallada de configuración y despliegue está en [GUIA-TO-DO-LIST.md](../GUIA-TO-DO-LIST.md).
+Los comandos para desarrollo, compilación y lint están en [stack-tecnologico.md](stack-tecnologico.md). La guía detallada de configuración y despliegue está en [GUIA-TO-DO-LIST.md](../GUIA-TO-DO-LIST.md).
 
 ## Organización Git
 
-- La rama `dev` se utiliza para desarrollar cambios.
-- La rama `main` contiene la versión publicada y se conecta a Vercel.
-- Los cambios probados pasan de `dev` a `main`.
+- Se trabaja solo en `main`, que contiene la versión publicada y se conecta a Vercel.
+- La rama `dev` se conserva, pero no se usa.

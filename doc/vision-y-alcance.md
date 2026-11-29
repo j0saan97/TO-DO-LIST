@@ -24,15 +24,19 @@ Una lista plana mezcla tareas de distintos ámbitos y puede ser difícil de cons
 
 ## Alcance actual
 
-La aplicación permite crear una cuenta e iniciar y cerrar sesión; gestionar bloques; crear, editar, completar y eliminar tareas; asignar tareas a bloques y establecer su orden de importancia; elegir el color de los bloques; y ocultar las tareas completadas. Los datos se guardan en Supabase y cada usuario solo accede a sus propios datos. Las cuentas nuevas reciben los bloques iniciales Casa, Trabajo y Estudios.
+La aplicación permite crear una cuenta e iniciar y cerrar sesión; gestionar bloques; crear, editar, completar y eliminar tareas; asignar tareas a bloques y establecer su orden de importancia; elegir el color de los bloques; y ocultar las tareas completadas. Los datos se guardan en Supabase y cada usuario solo accede a sus propios datos (hasta que se pueda compartir tableros). Las cuentas nuevas reciben los bloques iniciales Casa, Trabajo y Estudios.
 
 La interfaz web se sirve como aplicación estática y puede instalarse como PWA. La aplicación requiere conexión a internet para leer y guardar datos: la caché de la PWA no implementa sincronización de tareas sin conexión.
 
-## Fuera del alcance actual
+## Siguiente versión
+
+Se va a rediseñar la aplicación tomando como referencia la forma de funcionar de Trello: varios tableros por usuario, compartidos por email; estados y fechas en las tareas; vista de calendario; y recuperación de tareas borradas. La base de datos ya está preparada, pero la interfaz todavía no. El detalle está en [requisitos.md](requisitos.md).
+
+## Fuera del alcance
 
 - Recuperación de contraseña.
 - Sincronización de tareas sin conexión o sincronización en tiempo real.
-- Fechas límite, recordatorios y notificaciones.
+- Recordatorios y notificaciones.
 - Inicio de sesión con proveedores sociales.
 - Eliminación de cuenta desde la interfaz.
 - Publicación como aplicación nativa o distribución en tiendas.
