@@ -20,22 +20,20 @@ function App() {
 
   return (
     <main id="app">
-      <h1>To-Do List</h1>
       {session === undefined ? (
         <p>Cargando...</p>
       ) : session === null ? (
-        <AuthForm />
-      ) : (
         <>
-          <div className="session-bar">
-            <span>{session.user.email}</span>
-            <button type="button" onClick={() => supabase.auth.signOut()}>
-              Cerrar sesión
-            </button>
-          </div>
-          {/* La key reinicia el tablero al cambiar de usuario */}
-          <Board key={session.user.id} />
+          <h1>To-Do List</h1>
+          <AuthForm />
         </>
+      ) : (
+        // La key reinicia el tablero al cambiar de usuario
+        <Board
+          key={session.user.id}
+          email={session.user.email ?? ''}
+          onSignOut={() => supabase.auth.signOut()}
+        />
       )}
     </main>
   )

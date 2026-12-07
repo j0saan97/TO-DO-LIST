@@ -36,6 +36,7 @@ function TaskForm({ blocks, onAdd }: TaskFormProps) {
       <input
         type="text"
         placeholder="Nueva tarea..."
+        autoFocus
         value={text}
         onChange={(e) => setText(e.target.value)}
       />

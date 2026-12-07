@@ -4,40 +4,23 @@ interface BoardBarProps {
   boards: BoardInfo[]
   activeId: string
   onSelect: (id: string) => void
-  onAdd: () => void
-  onRename: () => void
-  onDelete: () => void
 }
 
-function BoardBar({ boards, activeId, onSelect, onAdd, onRename, onDelete }: BoardBarProps) {
+// Solo las pestañas de los tableros; las acciones están en el menú ⋮
+function BoardBar({ boards, activeId, onSelect }: BoardBarProps) {
   return (
-    <div className="board-bar">
-      <nav aria-label="Tableros">
-        {boards.map((b) => (
-          <button
-            key={b.id}
-            type="button"
-            aria-current={b.id === activeId ? 'page' : undefined}
-            onClick={() => onSelect(b.id)}
-          >
-            {b.name}
-          </button>
-        ))}
-        <button type="button" onClick={onAdd}>
-          + Tablero
+    <nav className="board-tabs" aria-label="Tableros">
+      {boards.map((b) => (
+        <button
+          key={b.id}
+          type="button"
+          aria-current={b.id === activeId ? 'page' : undefined}
+          onClick={() => onSelect(b.id)}
+        >
+          {b.name}
         </button>
-      </nav>
-      <div className="board-bar-actions">
-        <button type="button" onClick={onRename}>
-          Renombrar tablero
-        </button>
-        {boards.length > 1 && (
-          <button type="button" onClick={onDelete}>
-            Eliminar tablero
-          </button>
-        )}
-      </div>
-    </div>
+      ))}
+    </nav>
   )
 }
 

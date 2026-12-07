@@ -27,6 +27,7 @@ function BlockForm({ blocks, onAddBlock }: BlockFormProps) {
       <input
         type="text"
         placeholder="Nueva lista..."
+        autoFocus
         value={name}
         onChange={(e) => setName(e.target.value)}
       />

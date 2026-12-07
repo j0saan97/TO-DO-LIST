@@ -4,6 +4,8 @@ import BlockForm from './BlockForm'
 import TaskBlock from './TaskBlock'
 import BoardBar from './BoardBar'
 import Calendar from './Calendar'
+import MainMenu, { type MenuItem } from './MainMenu'
+import Sheet from './Sheet'
 import * as api from '../lib/api'
 import {
   EXTRA_BLOCK_CLASSES,
@@ -11,7 +13,6 @@ import {
   type Block,
   type Task,
   type TaskChanges,
-  type TaskStatus,
 } from '../types'
 
 const COLOR_SAVE_DELAY = 400
@@ -22,7 +23,12 @@ const FIRST_LIST_NAME = 'Tareas pendientes'
 const extraClass = (index: number) =>
   EXTRA_BLOCK_CLASSES[index % EXTRA_BLOCK_CLASSES.length]
 
-function Board() {
+interface BoardProps {
+  email: string
+  onSignOut: () => void
+}
+
+function Board({ email, onSignOut }: BoardProps) {
   const [allTasks, setTasks] = useState<Task[]>([])
   const [allBlocks, setBlocks] = useState<Block[]>([])
   const [boards, setBoards] = useState<BoardInfo[]>([])
@@ -36,6 +42,8 @@ function Board() {
   )
   const [showArchived, setShowArchived] = useState(false)
   const [view, setView] = useState<'tablero' | 'calendario'>('tablero')
+  // Formulario abierto desde el menú ⋮
+  const [sheet, setSheet] = useState<'tarea' | 'lista' | null>(null)
   const colorTimer = useRef<number | undefined>(undefined)
 
   useEffect(() => {
@@ -195,24 +203,6 @@ function Board() {
   const replaceTask = (updated: Task) =>
     setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)))
 
-  const handleSetStatus = (id: number, status: TaskStatus) => {
-    const task = tasks.find((t) => t.id === id)
-    if (!task) return
-
-    // Se marca al momento y se deshace si no se pudo guardar
-    replaceTask({ ...task, status })
-    return run(async () => {
-      try {
-        await api.updateTask(id, { status })
-      } catch (e) {
-        setTasks((prev) =>
-          prev.map((t) => (t.id === id ? { ...t, status: task.status } : t)),
-        )
-        throw e
-      }
-    })
-  }
-
   const handleArchive = (id: number, archived: boolean) =>
     run(async () => {
       const archivedAt = archived ? new Date().toISOString() : null
@@ -244,28 +234,75 @@ function Board() {
     ? tasks.filter((t) => t.archivedAt !== null)
     : activeTasks.filter((t) => !hideCompleted || t.status !== 'terminada')
 
-  const viewSwitch = (
-    <div className="board-bar view-switch">
-      <nav aria-label="Vistas">
-        {(['tablero', 'calendario'] as const).map((v) => (
-          <button
-            key={v}
-            type="button"
-            aria-current={view === v ? 'page' : undefined}
-            onClick={() => setView(v)}
-          >
-            {v === 'tablero' ? 'Tablero' : 'Calendario'}
-          </button>
-        ))}
-      </nav>
-    </div>
+  const boardGroups: MenuItem[][] =
+    view === 'tablero' && activeBoard
+      ? [
+          [
+            ...(blocks.length > 0
+              ? [{ label: '+ Nueva tarea', onSelect: () => setSheet('tarea') }]
+              : []),
+            { label: '+ Nueva lista', onSelect: () => setSheet('lista') },
+          ],
+          [
+            { label: '+ Nuevo tablero', onSelect: handleAddBoard },
+            { label: 'Renombrar tablero', onSelect: handleRenameBoard },
+            ...(boards.length > 1
+              ? [{ label: 'Eliminar tablero', onSelect: handleDeleteBoard, danger: true }]
+              : []),
+          ],
+          // Marcar una tarea ya la elimina: estos filtros solo sirven para
+          // las tareas terminadas o archivadas que quedaran de antes
+          [
+            ...(completedCount > 0 || hideCompleted
+              ? [
+                  {
+                    label: `Ocultar completadas (${completedCount})`,
+                    onSelect: handleToggleHideCompleted,
+                    checked: hideCompleted,
+                  },
+                ]
+              : []),
+            ...(archivedCount > 0 || showArchived
+              ? [
+                  {
+                    label: `Ver archivadas (${archivedCount})`,
+                    onSelect: () => setShowArchived((prev) => !prev),
+                    checked: showArchived,
+                  },
+                ]
+              : []),
+          ],
+        ]
+      : view === 'tablero'
+        ? [[{ label: '+ Nuevo tablero', onSelect: handleAddBoard }]]
+        : []
+
+  const menuGroups: MenuItem[][] = [
+    ...boardGroups,
+    [
+      view === 'tablero'
+        ? { label: 'Ver calendario', onSelect: () => setView('calendario') }
+        : { label: 'Ver tablero', onSelect: () => setView('tablero') },
+    ],
+    [{ label: email }, { label: 'Cerrar sesión', onSelect: onSignOut }],
+  ]
+
+  const topBar = (
+    <header className="top-bar">
+      {view === 'tablero' && activeBoard ? (
+        <BoardBar boards={boards} activeId={activeBoard.id} onSelect={selectBoard} />
+      ) : (
+        <h2 className="top-title">{view === 'calendario' ? 'Calendario' : 'Tableros'}</h2>
+      )}
+      <MainMenu groups={menuGroups} />
+    </header>
   )
 
   if (view === 'calendario') {
     return (
       <>
+        {topBar}
         {error && <p className="form-error board-error">{error}</p>}
-        {viewSwitch}
         <Calendar
           boards={boards}
           blocks={allBlocks}
@@ -281,45 +318,39 @@ function Board() {
 
   return (
     <>
+      {topBar}
       {error && <p className="form-error board-error">{error}</p>}
-      {viewSwitch}
-      {activeBoard && (
-        <BoardBar
-          boards={boards}
-          activeId={activeBoard.id}
-          onSelect={selectBoard}
-          onAdd={handleAddBoard}
-          onRename={handleRenameBoard}
-          onDelete={handleDeleteBoard}
-        />
+      {/* Los filtros viven en el menú: se avisa de que la vista no es la normal */}
+      {showArchived && (
+        <p className="board-notice">
+          Viendo tareas archivadas
+          <button type="button" onClick={() => setShowArchived(false)}>
+            Volver
+          </button>
+        </p>
       )}
-      {/* La key vacía los formularios al cambiar de tablero */}
-      {blocks.length > 0 && (
-        <TaskForm key={`task-${activeBoard.id}`} blocks={blocks} onAdd={handleAdd} />
+      {sheet === 'tarea' && blocks.length > 0 && (
+        <Sheet title="Nueva tarea" onClose={() => setSheet(null)}>
+          <TaskForm
+            blocks={blocks}
+            onAdd={(task) => {
+              handleAdd(task)
+              setSheet(null)
+            }}
+          />
+        </Sheet>
       )}
-      {activeBoard && (
-        <BlockForm
-          key={`list-${activeBoard.id}`}
-          blocks={blocks}
-          onAddBlock={handleAddBlock}
-        />
+      {sheet === 'lista' && activeBoard && (
+        <Sheet title="Nueva lista" onClose={() => setSheet(null)}>
+          <BlockForm
+            blocks={blocks}
+            onAddBlock={(name) => {
+              handleAddBlock(name)
+              setSheet(null)
+            }}
+          />
+        </Sheet>
       )}
-      <label className="board-filter">
-        <input
-          type="checkbox"
-          checked={hideCompleted}
-          onChange={handleToggleHideCompleted}
-        />
-        Ocultar completadas ({completedCount})
-      </label>
-      <label className="board-filter">
-        <input
-          type="checkbox"
-          checked={showArchived}
-          onChange={() => setShowArchived((prev) => !prev)}
-        />
-        Ver archivadas ({archivedCount})
-      </label>
       <div className="board">
         {blocks.map((b) => (
           <TaskBlock
@@ -334,7 +365,6 @@ function Board() {
             onRenameBlock={handleRenameBlock}
             canDelete={blocks.length > 1}
             onDeleteBlock={handleDeleteBlock}
-            onSetStatus={handleSetStatus}
             onArchive={handleArchive}
             onDelete={handleDelete}
             onEdit={handleEdit}

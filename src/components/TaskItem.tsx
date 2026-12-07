@@ -2,19 +2,13 @@ import { useState } from 'react'
 import DateFields from './DateFields'
 import { formatDate, isInvalidRange } from '../lib/dates'
 import { isOverdue, stateClass } from '../lib/taskState'
-import {
-  TASK_STATUS_LABELS,
-  type Block,
-  type Task,
-  type TaskChanges,
-  type TaskStatus,
-} from '../types'
+import type { Block, Task, TaskChanges } from '../types'
 
 interface TaskItemProps {
   task: Task
   blocks: Block[]
   isTopPriority: boolean
-  onSetStatus: (id: number, status: TaskStatus) => void
+  // Solo para recuperar tareas que se archivaron antes
   onArchive: (id: number, archived: boolean) => void
   onDelete: (id: number) => void
   onEdit: (id: number, changes: TaskChanges) => void
@@ -24,7 +18,6 @@ function TaskItem({
   task,
   blocks,
   isTopPriority,
-  onSetStatus,
   onArchive,
   onDelete,
   onEdit,
@@ -112,10 +105,12 @@ function TaskItem({
       }`}
     >
       <label className="task-check">
+        {/* Marcar la tarea la elimina, tras confirmarlo; si se cancela, queda igual */}
         <input
           type="checkbox"
+          aria-label={`Terminar y eliminar "${task.text}"`}
           checked={isDone}
-          onChange={() => onSetStatus(task.id, isDone ? 'pendiente' : 'terminada')}
+          onChange={() => onDelete(task.id)}
         />
         <span className="task-text">{task.text}</span>
       </label>
@@ -131,27 +126,14 @@ function TaskItem({
         </p>
       )}
       <div className="task-actions">
-        <select
-          className="task-status"
-          aria-label="Estado"
-          value={task.status}
-          onChange={(e) => onSetStatus(task.id, e.target.value as TaskStatus)}
-        >
-          {Object.entries(TASK_STATUS_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
         <button type="button" onClick={handleStartEditing}>
           Editar
         </button>
-        <button type="button" onClick={() => onArchive(task.id, !isArchived)}>
-          {isArchived ? 'Recuperar' : 'Archivar'}
-        </button>
-        <button type="button" onClick={() => onDelete(task.id)}>
-          Eliminar
-        </button>
+        {isArchived && (
+          <button type="button" onClick={() => onArchive(task.id, false)}>
+            Recuperar
+          </button>
+        )}
       </div>
     </li>
   )
