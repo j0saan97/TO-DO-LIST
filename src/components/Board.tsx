@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import TaskForm from './TaskForm'
 import BlockForm from './BlockForm'
 import TaskBlock from './TaskBlock'
-import BoardBar from './BoardBar'
+import BoardList from './BoardList'
 import Calendar from './Calendar'
 import MainMenu, { type MenuItem } from './MainMenu'
 import Sheet from './Sheet'
@@ -41,7 +41,8 @@ function Board({ email, onSignOut }: BoardProps) {
     () => localStorage.getItem(HIDE_COMPLETED_KEY) === 'true',
   )
   const [showArchived, setShowArchived] = useState(false)
-  const [view, setView] = useState<'tablero' | 'calendario'>('tablero')
+  // La app abre en el resumen de tableros
+  const [view, setView] = useState<'inicio' | 'tablero' | 'calendario'>('inicio')
   // Formulario abierto desde el menú ⋮
   const [sheet, setSheet] = useState<'tarea' | 'lista' | null>(null)
   const colorTimer = useRef<number | undefined>(undefined)
@@ -68,6 +69,12 @@ function Board({ email, onSignOut }: BoardProps) {
     localStorage.setItem(ACTIVE_BOARD_KEY, id)
     setSelectedBoard(id)
     setError('')
+  }
+
+  const openBoard = (id: string) => {
+    selectBoard(id)
+    setShowArchived(false)
+    setView('tablero')
   }
 
   // Ejecuta una operación contra Supabase y avisa si falla
@@ -108,7 +115,7 @@ function Board({ email, onSignOut }: BoardProps) {
     return run(async () => {
       const board = await api.addBoard(name)
       setBoards((prev) => [...prev, board])
-      selectBoard(board.id)
+      openBoard(board.id)
       const block = await api.addBlock(board.id, FIRST_LIST_NAME, extraClass(boards.length))
       setBlocks((prev) => [...prev, block])
     })
@@ -132,6 +139,7 @@ function Board({ email, onSignOut }: BoardProps) {
 
     return run(async () => {
       await api.deleteBoard(id)
+      setView('inicio')
       setBoards((prev) => prev.filter((b) => b.id !== id))
       setBlocks((prev) => prev.filter((b) => b.boardId !== id))
       setTasks((prev) => prev.filter((t) => !blockIds.has(t.blockId)))
@@ -244,7 +252,6 @@ function Board({ email, onSignOut }: BoardProps) {
             { label: '+ Nueva lista', onSelect: () => setSheet('lista') },
           ],
           [
-            { label: '+ Nuevo tablero', onSelect: handleAddBoard },
             { label: 'Renombrar tablero', onSelect: handleRenameBoard },
             ...(boards.length > 1
               ? [{ label: 'Eliminar tablero', onSelect: handleDeleteBoard, danger: true }]
@@ -273,26 +280,42 @@ function Board({ email, onSignOut }: BoardProps) {
               : []),
           ],
         ]
-      : view === 'tablero'
+      : view === 'inicio'
         ? [[{ label: '+ Nuevo tablero', onSelect: handleAddBoard }]]
         : []
 
   const menuGroups: MenuItem[][] = [
     ...boardGroups,
-    [
-      view === 'tablero'
-        ? { label: 'Ver calendario', onSelect: () => setView('calendario') }
-        : { label: 'Ver tablero', onSelect: () => setView('tablero') },
-    ],
     [{ label: email }, { label: 'Cerrar sesión', onSelect: onSignOut }],
   ]
 
+  const isBoardOpen = view === 'tablero' && activeBoard
+  const title = isBoardOpen ? activeBoard.name : view === 'calendario' ? 'Calendario' : 'Tableros'
+
   const topBar = (
     <header className="top-bar">
-      {view === 'tablero' && activeBoard ? (
-        <BoardBar boards={boards} activeId={activeBoard.id} onSelect={selectBoard} />
-      ) : (
-        <h2 className="top-title">{view === 'calendario' ? 'Calendario' : 'Tableros'}</h2>
+      {view !== 'inicio' && (
+        <button
+          type="button"
+          className="icon-button"
+          aria-label="Volver a los tableros"
+          onClick={() => setView('inicio')}
+        >
+          ‹
+        </button>
+      )}
+      <h2 className="top-title">{title}</h2>
+      {/* El calendario, siempre a mano */}
+      {view !== 'calendario' && (
+        <button
+          type="button"
+          className="icon-button"
+          aria-label="Ver calendario"
+          title="Calendario"
+          onClick={() => setView('calendario')}
+        >
+          📅
+        </button>
       )}
       <MainMenu groups={menuGroups} />
     </header>
@@ -307,10 +330,23 @@ function Board({ email, onSignOut }: BoardProps) {
           boards={boards}
           blocks={allBlocks}
           tasks={allTasks}
-          onOpenBoard={(id) => {
-            selectBoard(id)
-            setView('tablero')
-          }}
+          onOpenBoard={openBoard}
+        />
+      </>
+    )
+  }
+
+  if (!isBoardOpen) {
+    return (
+      <>
+        {topBar}
+        {error && <p className="form-error board-error">{error}</p>}
+        <BoardList
+          boards={boards}
+          blocks={allBlocks}
+          tasks={allTasks}
+          onOpen={openBoard}
+          onAdd={handleAddBoard}
         />
       </>
     )

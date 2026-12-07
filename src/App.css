@@ -105,41 +105,86 @@
 
 .top-title {
   flex: 1;
+  min-width: 0;
   margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
-/* Una sola fila que se desliza de lado si hay muchos tableros */
-.board-tabs {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  gap: 4px;
-  overflow-x: auto;
-  scrollbar-width: none;
+.icon-button {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+  line-height: 1;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-h);
+  cursor: pointer;
 
-  button {
-    flex-shrink: 0;
-    font: inherit;
-    font-size: 15px;
-    min-height: 40px;
-    padding: 6px 14px;
-    border: 0;
-    border-radius: 999px;
-    background: none;
-    color: var(--text);
-    cursor: pointer;
-    white-space: nowrap;
-
-    &:hover {
-      color: var(--text-h);
-    }
-  }
-
-  button[aria-current='page'] {
+  &:hover {
     background: var(--accent-bg);
-    color: var(--accent);
-    font-weight: 700;
   }
+}
+
+/* Inicio: todos los tableros a la vista, dos por fila en el móvil */
+.board-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.board-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 96px;
+  padding: 14px;
+  font: inherit;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--accent-border);
+    border-left-color: var(--accent);
+  }
+}
+
+.board-card-name {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-h);
+  overflow-wrap: anywhere;
+}
+
+.board-card-count,
+.board-card-next {
+  font-size: 14px;
+}
+
+.board-card-overdue {
+  font-size: 14px;
+  font-weight: 700;
+  color: #dc2626;
+}
+
+.board-card-add {
+  align-items: center;
+  justify-content: center;
+  border-style: dashed;
+  border-left-width: 1px;
+  box-shadow: none;
+  color: var(--accent);
+  font-weight: 700;
 }
 
 .main-menu {
