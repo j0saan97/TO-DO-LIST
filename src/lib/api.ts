@@ -1,4 +1,4 @@
-import type { BoardInfo, Block, Task, TaskChanges, TaskStatus } from '../types'
+import type { BoardInfo, Block, Reminder, Task, TaskChanges, TaskStatus } from '../types'
 import { supabase } from './supabase'
 
 interface BlockRow {
@@ -166,5 +166,45 @@ export async function updateTask(
 
 export async function deleteTask(id: number): Promise<void> {
   const { error } = await supabase.from('tasks').delete().eq('id', id)
+  if (error) throw error
+}
+
+interface ReminderRow {
+  id: number
+  text: string
+  remind_on: string
+}
+
+const REMINDER_COLUMNS = 'id, text, remind_on'
+
+const toReminder = (row: ReminderRow): Reminder => ({
+  id: row.id,
+  text: row.text,
+  date: row.remind_on,
+})
+
+export async function fetchReminders(): Promise<Reminder[]> {
+  const { data, error } = await supabase
+    .from('reminders')
+    .select(REMINDER_COLUMNS)
+    .order('created_at')
+    .overrideTypes<ReminderRow[], { merge: false }>()
+  if (error) throw error
+  return data.map(toReminder)
+}
+
+export async function addReminder(text: string, date: string): Promise<Reminder> {
+  const { data, error } = await supabase
+    .from('reminders')
+    .insert({ text, remind_on: date })
+    .select(REMINDER_COLUMNS)
+    .single()
+    .overrideTypes<ReminderRow, { merge: false }>()
+  if (error) throw error
+  return toReminder(data)
+}
+
+export async function deleteReminder(id: number): Promise<void> {
+  const { error } = await supabase.from('reminders').delete().eq('id', id)
   if (error) throw error
 }

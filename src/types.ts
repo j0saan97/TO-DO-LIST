@@ -34,6 +34,14 @@ export interface Task {
   archivedAt: string | null
 }
 
+// Nota simple del calendario en un día concreto; no es una tarea
+export interface Reminder {
+  id: number
+  text: string
+  // 'AAAA-MM-DD'
+  date: string
+}
+
 export type TaskChanges = Pick<
   Task,
   'text' | 'blockId' | 'importance' | 'startDate' | 'dueDate'

@@ -462,6 +462,57 @@
   &.overdue {
     border-color: #dc2626;
   }
+
+  /* Recordatorios: el color de la app, para distinguirlos de las tareas */
+  &.reminder {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+}
+
+.reminder-list {
+  margin-bottom: 8px;
+}
+
+.reminder-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 10px;
+  border-radius: 8px;
+  border-left: 4px solid var(--accent);
+  background: var(--accent-bg);
+  color: var(--text-h);
+
+  .reminder-text {
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+
+  button {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--text-h);
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--bg);
+    }
+  }
+}
+
+.reminder-form {
+  margin-bottom: 24px;
+
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
 }
 
 /* En el móvil no cabe el texto: cada tarea queda como una raya de color */
