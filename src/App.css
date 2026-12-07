@@ -812,8 +812,7 @@
   flex-wrap: wrap;
   gap: 6px;
 
-  button,
-  .task-status {
+  button {
     font: inherit;
     font-size: 13px;
     padding: 4px 8px;

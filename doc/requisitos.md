@@ -22,7 +22,8 @@
 
 - **RF-06 — Tableros iniciales:** al registrarse una cuenta se crean los tableros Casa, Trabajo y Estudios, cada uno con la lista "Tareas pendientes".
 - **RF-25 — Varios tableros:** cada usuario puede crear, renombrar y eliminar tableros. Siempre queda al menos uno.
-- **RF-26 — Cambiar de tablero:** una barra siempre visible en la vista de tablero muestra todos y marca el actual.
+- **RF-26 — Inicio con los tableros:** la app abre en una pantalla con todos los tableros en tarjetas. Cada tarjeta resume sus tareas pendientes, las vencidas y la próxima fecha máxima. Al tocarla se abre el tablero; el botón ‹ vuelve al inicio.
+- **RF-45 — Menú ⋮:** las acciones (nueva tarea, nueva lista, crear, renombrar y eliminar tablero, filtros, correo y cerrar sesión) están en un menú desplegable. Nueva tarea y nueva lista se abren en una ventana inferior.
 - **RF-07 — Crear lista:** con nombre no vacío y distinto de las demás del tablero.
 - **RF-08 — Renombrar lista:** sin duplicar el nombre de otra del tablero.
 - **RF-09 — Personalizar color:** se puede asignar un color a cada lista.
@@ -34,24 +35,25 @@
 - **RF-12 — Crear tarea:** con texto, lista, importancia y fechas.
 - **RF-13 — Validar tarea:** texto no vacío e importancia entera y positiva.
 - **RF-14 — Editar tarea:** texto, lista, importancia y fechas.
-- **RF-28 — Estado:** pendiente, en proceso o terminada. La casilla marca la tarea como terminada.
+- **RF-16 — Terminar es eliminar:** marcar la casilla de una tarea pide confirmación y la elimina. No hay botón aparte para eliminar.
+- **RF-28 — Estado:** la base de datos admite pendiente, en proceso y terminada, pero la interfaz ya no permite cambiarlo. Las tareas nuevas quedan como pendientes.
 - **RF-29 — Fechas:** fecha de inicio y fecha máxima, opcionales; la máxima no puede ser anterior a la de inicio. La tarjeta muestra las que tenga.
-- **RF-43 — Colores:** borde verde si está terminada, amarillo si está en proceso y rojo si está vencida (fecha máxima pasada y sin terminar).
-- **RF-30 — Archivar:** las tareas se pueden archivar y recuperar.
-- **RF-16 — Eliminar tarea:** con confirmación previa.
+- **RF-43 — Colores:** borde rojo si está vencida (fecha máxima pasada). Las tareas antiguas en proceso o terminadas conservan el amarillo y el verde.
+- **RF-30 — Archivar:** ya no se pueden archivar tareas. Las archivadas antes se ven con "Ver archivadas" en el menú y se pueden recuperar.
 - **RF-17 — Ordenar tareas:** por importancia de menor a mayor; en caso de empate, por fecha de creación. Una tarea con importancia 4 nunca aparece antes que una con 1.
 - **RF-18 — Identificar prioridad principal:** la primera tarea de cada lista se destaca.
-- **RF-19 — Ocultar completadas:** la preferencia se guarda en el dispositivo.
+- **RF-19 — Ocultar completadas:** solo aparece en el menú si quedan tareas terminadas de antes. La preferencia se guarda en el dispositivo.
 - **RF-20 — Persistir cambios:** las operaciones se guardan en Supabase.
 - **RF-21 — Informar de fallos:** si una operación falla, se muestra un mensaje.
 
 ### Calendario
 
-- **RF-27 — Vistas:** Tablero y Calendario. Quedan fuera Tabla, Cronograma, Panel y Mapa.
-- **RF-44 — Recordatorio global:** muestra las tareas sin archivar de todos los tableros, con vista de mes, anterior, siguiente y "Hoy".
+- **RF-27 — Vistas:** Inicio, Tablero y Calendario. El calendario se abre con el botón 📅 de la barra superior, en el inicio y en cada tablero. Quedan fuera Tabla, Cronograma, Panel y Mapa.
+- **RF-44 — Calendario global:** muestra las tareas sin archivar de todos los tableros, con vista de mes, anterior, siguiente y "Hoy".
 - **RF-32 — Una fecha:** una tarea con solo fecha de inicio o solo fecha máxima aparece en ese día.
 - **RF-33 — Periodo:** con las dos fechas aparece todos los días del periodo, ambos incluidos.
-- **RF-34 — Orden en el día:** igual que en las listas (RF-17).
+- **RF-34 — Orden en el día:** primero los recordatorios y después las tareas, en el mismo orden que en las listas (RF-17).
+- **RF-46 — Recordatorios:** notas simples en un día concreto, que no son tareas. Se añaden y eliminan (con confirmación) desde el día seleccionado del calendario y aparecen en la cuadrícula con 🔔 y el color de la app. Son personales: no pertenecen a ningún tablero ni se comparten. Si no se pueden cargar, el resto del calendario sigue funcionando.
 
 ### Confirmaciones y registro
 
@@ -95,7 +97,7 @@ El dueño puede averiguar si un email está registrado al intentar invitarlo (ac
 
 ### Usabilidad y accesibilidad
 
-- **RNF-05 — Adaptabilidad:** utilizable en móvil y PC; el tablero actual pasa a una columna hasta 900 px.
+- **RNF-05 — Adaptabilidad:** utilizable en móvil y PC; las listas del tablero pasan a una columna hasta 900 px y el inicio muestra dos tarjetas por fila en el móvil.
 - **RNF-06 — Uso táctil:** controles cómodos y respeto de las áreas seguras del móvil.
 - **RNF-07 — Retroalimentación:** errores de autenticación y persistencia en español.
 - **RNF-08 — Preferencia local:** la opción de ocultar completadas se conserva en el dispositivo.
@@ -141,12 +143,11 @@ El dueño puede averiguar si un email está registrado al intentar invitarlo (ac
 
 - [ ] Inicio de sesión con Google.
 - [ ] Sincronización en tiempo real (Supabase Realtime).
-- [ ] Notificaciones y recordatorios.
+- [ ] Notificaciones de los recordatorios y las fechas máximas.
 - [ ] APK o publicación en Google Play con Capacitor (ver [GUIA-TO-DO-LIST.md](../GUIA-TO-DO-LIST.md)).
 
 ## 5. Propuestas sin decidir
 
-- Pantalla de inicio con los tableros en cuadrícula.
 - Portada y fondo de cada tablero; marcar tableros como favoritos.
 - Menú lateral y barra inferior de vistas.
 - Desplazamiento horizontal entre listas y vertical dentro de cada una; contador de tarjetas y menú de opciones por lista.

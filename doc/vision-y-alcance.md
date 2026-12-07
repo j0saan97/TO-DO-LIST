@@ -24,7 +24,7 @@ Una lista plana mezcla tareas de distintos ámbitos y puede ser difícil de cons
 
 ## Alcance actual
 
-La aplicación permite crear una cuenta e iniciar y cerrar sesión; gestionar tableros y listas; crear, editar, archivar y eliminar tareas con estado, importancia y fechas; ver en un calendario las tareas de todos los tableros; elegir el color de las listas; y ocultar las tareas completadas. Los datos se guardan en Supabase y cada usuario solo accede a los suyos. Las cuentas nuevas reciben los tableros Casa, Trabajo y Estudios.
+La aplicación permite crear una cuenta e iniciar y cerrar sesión; ver al abrirla un resumen de todos los tableros y entrar en cada uno; gestionar tableros y listas; crear y editar tareas con importancia y fechas, y eliminarlas al marcarlas como hechas; ver en un calendario las tareas de todos los tableros y añadir recordatorios en días concretos; y elegir el color de las listas. La pantalla es sencilla: las acciones están en un menú ⋮. Los datos se guardan en Supabase y cada usuario solo accede a los suyos. Las cuentas nuevas reciben los tableros Casa, Trabajo y Estudios.
 
 La interfaz web se sirve como aplicación estática y puede instalarse como PWA. La aplicación requiere conexión a internet para leer y guardar datos: la caché de la PWA no implementa sincronización de tareas sin conexión.
 
@@ -36,7 +36,7 @@ Compartir tableros por email y recuperar tareas borradas. La base de datos ya es
 
 - Recuperación de contraseña.
 - Sincronización de tareas sin conexión o sincronización en tiempo real.
-- Recordatorios y notificaciones.
+- Notificaciones (los recordatorios se ven en el calendario, pero no avisan).
 - Inicio de sesión con proveedores sociales.
 - Eliminación de cuenta desde la interfaz.
 - Publicación como aplicación nativa o distribución en tiendas.

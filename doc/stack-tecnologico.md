@@ -28,12 +28,12 @@ GitHub (rama main) ---> Vercel ---> archivos estáticos de la app
 - **React:** organiza la pantalla en componentes y mantiene estado local mediante hooks.
 - **TypeScript:** define tipos de dominio como `Block` y `Task`.
 - **CSS:** implementa el diseño adaptable, los colores y los temas claro y oscuro.
-- **Componentes:** `App` gestiona la sesión; `Board` coordina tableros, listas y tareas; los componentes restantes presentan la barra de tableros, el calendario, los formularios, las listas y las tareas.
+- **Componentes:** `App` gestiona la sesión; `Board` coordina tableros, listas, tareas y las vistas Inicio, Tablero y Calendario; los componentes restantes presentan el resumen de tableros, el menú ⋮, la ventana de los formularios, el calendario con los recordatorios, las listas y las tareas.
 
 ### Datos y autenticación
 
 - **Supabase Auth:** registro, inicio y cierre de sesión.
-- **PostgreSQL en Supabase:** almacena cuentas, tableros, listas y tareas.
+- **PostgreSQL en Supabase:** almacena cuentas, tableros, listas, tareas y recordatorios.
 - **API automática de Supabase y `@supabase/supabase-js`:** comunica el cliente con la base de datos.
 - **`src/lib/api.ts`:** concentra lecturas y escrituras y adapta nombres de columnas SQL (`snake_case`) a los tipos de la aplicación (`camelCase`).
 - **RLS:** aplica autorización por fila para limitar los datos a su propietario y a los invitados de cada tablero.
@@ -70,7 +70,8 @@ todo-list-app/
 ├── supabase/
 │   ├── schema.sql
 │   ├── migracion-fase-1.sql
-│   └── migracion-bloques-a-tableros.sql
+│   ├── migracion-bloques-a-tableros.sql
+│   └── migracion-recordatorios.sql
 └── src/
     ├── main.tsx
     ├── App.tsx
@@ -85,7 +86,9 @@ todo-list-app/
     └── components/
         ├── AuthForm.tsx
         ├── Board.tsx
-        ├── BoardBar.tsx
+        ├── BoardList.tsx
+        ├── MainMenu.tsx
+        ├── Sheet.tsx
         ├── Calendar.tsx
         ├── DateFields.tsx
         ├── TaskForm.tsx
@@ -94,8 +97,11 @@ todo-list-app/
         └── TaskItem.tsx
 ```
 
-- `App` controla la sesión y decide si muestra el acceso o el tablero.
-- `Board` mantiene los datos cargados y coordina las operaciones del usuario.
+- `App` controla la sesión y decide si muestra el acceso o la aplicación.
+- `Board` mantiene los datos cargados, decide qué vista se ve (Inicio, Tablero o Calendario) y coordina las operaciones del usuario.
+- `BoardList` es la pantalla de inicio con el resumen de cada tablero.
+- `MainMenu` es el menú ⋮ y `Sheet` la ventana inferior donde se abren los formularios de nueva tarea y nueva lista.
+- `Calendar` muestra las tareas de todos los tableros y carga y guarda por su cuenta los recordatorios.
 - Los componentes de formulario, bloque y tarea presentan la interfaz y delegan las acciones en `Board`.
 - `supabase.ts` crea el cliente de datos.
 - `api.ts` traduce entre las columnas SQL `snake_case` y los tipos `camelCase` del cliente.
@@ -109,6 +115,7 @@ todo-list-app/
 | `blocks` | Listas de un tablero | `id`, `board_id`, `user_id` (autor), `name` (único en el tablero), `class_name`, `color`, `created_at` |
 | `tasks` | Tareas | `id`, `block_id`, `user_id` (autor), `text`, `importance`, `status`, `completed`, `start_date`, `due_date`, `archived_at`, `created_at` |
 | `deleted_tasks` | Registro de tareas borradas | tablero, lista, copia de la tarea, autor y fecha del borrado |
+| `reminders` | Recordatorios del calendario, personales | `id`, `user_id`, `text` (1–200 caracteres), `remind_on`, `created_at` |
 
 - `status` admite `pendiente`, `en_proceso` y `terminada`. `completed` es un campo antiguo que la base de datos mantiene sincronizado; la interfaz ya no lo usa.
 - Borrar un tablero o una lista borra en cascada su contenido y deja copia de las tareas en `deleted_tasks`.
@@ -140,7 +147,7 @@ No se usa framework CSS, librería de estado global, servidor propio, ORM ni emp
 
 ## Puesta en marcha local
 
-Requisitos: Node.js 22 o superior y un proyecto de Supabase en el que se hayan ejecutado `supabase/schema.sql`, `supabase/migracion-fase-1.sql` y `supabase/migracion-bloques-a-tableros.sql`, en ese orden.
+Requisitos: Node.js 22 o superior y un proyecto de Supabase en el que se hayan ejecutado `supabase/schema.sql`, `supabase/migracion-fase-1.sql`, `supabase/migracion-bloques-a-tableros.sql` y `supabase/migracion-recordatorios.sql`, en ese orden.
 
 ```bash
 git clone https://github.com/j0saan97/TO-DO-LIST.git

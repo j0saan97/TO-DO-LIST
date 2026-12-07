@@ -22,6 +22,8 @@ Orden de trabajo del proyecto desde la primera versión hasta posibles mejoras. 
 | 2 | Tableros y listas | Barra de tableros y listas dentro de cada uno. | Hecha |
 | 3 | Tareas | Estados, fechas y archivado. | Hecha |
 | 4 | Calendario | Tareas de todos los tableros por día. | Hecha |
+| 4.1 | Vista simplificada | Menú ⋮ con todas las acciones; pantalla de inicio con el resumen de tableros en lugar de la barra; botón 📅 fijo; marcar una tarea la elimina (sin estados ni archivar). | Hecha (2026-12-07) |
+| 4.2 | Recordatorios | Notas personales en días concretos del calendario (tabla `reminders`). | Hecha (2026-12-07) |
 | 5 | Compartir | Invitar por email y gestionar miembros. | Pendiente |
 | 6 | Recuperar borrados | Pantalla para ver y restaurar tareas eliminadas. | Pendiente |
 
